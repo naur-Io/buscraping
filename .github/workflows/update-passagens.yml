@@ -1,0 +1,46 @@
+name: Atualizador Contínuo ID Jovem (buscraping)
+
+on:
+  schedule:
+    # Roda automaticamente a cada 6 horas todos os dias
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Quantidade de dias à frente para escanear"
+        required: false
+        default: "35"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  scrape-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Executar varredura ClickBus BFF v6/v5 e atualizar index.html
+        run: |
+          DAYS="${{ github.event.inputs.days || '35' }}"
+          python3 update_all.py --days "$DAYS" --workers 3
+
+      - name: Commit e Push das novas passagens encontradas
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/ data/ index.html relatorio_id_jovem.html
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(data): atualização automática de passagens ID Jovem [skip ci]"
+            git push
+          else
+            echo "Nenhuma alteração nas passagens."
+          fi

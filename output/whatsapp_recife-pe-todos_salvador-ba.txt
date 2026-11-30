@@ -1,0 +1,43 @@
+🚌 *RADAR ID JOVEM (ClickBus): RECIFE-PE-TODOS ➔ SALVADOR-BA*
+📅 Total de horários Convencionais analisados: *47*
+🟢 Horários com *ID Jovem 100% GRÁTIS*: *1*
+🟡 Horários com *ID Jovem 50%*: *46*
+
+🟢 *DATAS COM ID JOVEM 100% GRÁTIS DISPONÍVEL:*
+• *11/12/2026 (Sex) às 10:00* — *Catedral* (Convencional)
+  🎁 *100%:* 1 vaga(s) (R$ 2.16) | *50%:* 2 vaga(s) (R$ 185.55)
+  📍 Saída: Recife - Rodoviária
+  🔗 https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-11&gratuity=true
+
+🟡 *DATAS COM ID JOVEM 50% DISPONÍVEL (100% esgotado):*
+• *01/12/2026 (Ter):* 18:45 (Catedral - 2v R$186), 19:25 (Catedral - 2v R$100)
+• *02/12/2026 (Qua):* 14:15 (Catedral - 2v R$186)
+• *03/12/2026 (Qui):* 18:55 (Catedral - 2v R$186)
+• *04/12/2026 (Sex):* 10:00 (Catedral - 2v R$186)
+• *08/12/2026 (Ter):* 18:45 (Catedral - 2v R$186), 19:25 (Catedral - 2v R$100)
+• *09/12/2026 (Qua):* 14:15 (Catedral - 2v R$186)
+• *10/12/2026 (Qui):* 18:55 (Catedral - 2v R$186)
+• *15/12/2026 (Ter):* 16:40 (Catedral - 2v R$186), 18:45 (Catedral - 2v R$186), 19:25 (Catedral - 2v R$100)
+• *16/12/2026 (Qua):* 14:15 (Catedral - 2v R$186)
+• *17/12/2026 (Qui):* 18:55 (Catedral - 2v R$186)
+• *18/12/2026 (Sex):* 10:00 (Catedral - 2v R$186)
+• *22/12/2026 (Ter):* 16:50 (Catedral - 2v R$186), 18:45 (Catedral - 2v R$186), 19:25 (Catedral - 2v R$100)
+• *23/12/2026 (Qua):* 14:15 (Catedral - 2v R$186)
+• *29/12/2026 (Ter):* 18:45 (Catedral - 2v R$186), 19:25 (Catedral - 2v R$100)
+• *30/12/2026 (Qua):* 14:15 (Catedral - 2v R$186)
+• *05/01/2027 (Ter):* 16:40 (Catedral - 2v R$186), 18:45 (Catedral - 2v R$186), 19:25 (Catedral - 2v R$100)
+• *06/01/2027 (Qua):* 14:15 (Catedral - 2v R$186)
+• *07/01/2027 (Qui):* 18:55 (Catedral - 2v R$186)
+• *08/01/2027 (Sex):* 10:00 (Catedral - 2v R$186)
+• *12/01/2027 (Ter):* 16:40 (Catedral - 2v R$186), 18:45 (Catedral - 2v R$186), 19:25 (Catedral - 2v R$100)
+• *13/01/2027 (Qua):* 14:15 (Catedral - 2v R$186)
+• *14/01/2027 (Qui):* 18:55 (Catedral - 2v R$186)
+• *15/01/2027 (Sex):* 10:00 (Catedral - 2v R$186)
+• *19/01/2027 (Ter):* 16:40 (Catedral - 2v R$186), 18:45 (Catedral - 2v R$186), 19:25 (Catedral - 2v R$100)
+• *20/01/2027 (Qua):* 14:15 (Catedral - 2v R$186)
+• *21/01/2027 (Qui):* 18:55 (Catedral - 2v R$186)
+• *22/01/2027 (Sex):* 10:00 (Catedral - 2v R$186)
+• *26/01/2027 (Ter):* 16:40 (Catedral - 2v R$186), 18:45 (Catedral - 2v R$186), 19:25 (Catedral - 2v R$100)
+• *27/01/2027 (Qua):* 14:15 (Catedral - 2v R$186)
+• *28/01/2027 (Qui):* 18:55 (Catedral - 2v R$186)
+• *29/01/2027 (Sex):* 10:00 (Catedral - 2v R$186)

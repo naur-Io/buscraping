@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""
+update_all.py — Atualiza automaticamente todas as passagens ID Jovem (100% e 50%)
+saindo de Recife (PE) para os principais destinos interestaduais para os próximos N dias
+a partir de hoje, e regenera o relatório web (index.html + relatorio_id_jovem.html).
+
+Pode ser executado manualmente, via cron local ou automaticamente pelo GitHub Actions.
+"""
+
+import argparse
+import concurrent.futures
+import datetime as dt
+import json
+import os
+import sys
+
+import scanner
+import generate_report
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+OUTPUT_DIR = os.path.join(BASE_DIR, "output")
+
+ALL_DESTINATIONS = [
+    ("salvador-ba", "Salvador, BA"),
+    ("maceio-al", "Maceió, AL"),
+    ("aracaju-se", "Aracaju, SE"),
+    ("joao-pessoa-pb", "João Pessoa, PB"),
+    ("fortaleza-ce", "Fortaleza, CE"),
+    ("mossoro-rn", "Mossoró, RN"),
+    ("feira-de-santana-ba", "Feira de Santana, BA"),
+    ("vitoria-da-conquista-ba", "Vitória da Conquista, BA"),
+    ("itabuna-ba", "Itabuna, BA"),
+    ("ilheus-ba", "Ilhéus, BA"),
+    ("juazeiro-ba", "Juazeiro, BA"),
+    ("vitoria-es", "Vitória, ES"),
+    ("belo-horizonte-mg", "Belo Horizonte, MG"),
+    ("rio-de-janeiro-rj-todos", "Rio de Janeiro, RJ"),
+    ("sao-paulo-sp-todos", "São Paulo, SP"),
+    ("brasilia-df", "Brasília, DF"),
+    ("goiania-go", "Goiânia, GO"),
+]
+
+
+def update_destination(origin: str, slug: str, label: str, dates: list, workers: int = 3) -> int:
+    print(f"=== Atualizando {label} ({slug}) — {len(dates)} dias ===", flush=True)
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+        future_map = {executor.submit(scanner.scan_date, origin, slug, d): d for d in dates}
+        for fut in concurrent.futures.as_completed(future_map):
+            d = future_map[fut]
+            try:
+                day_items = fut.result()
+                for item in day_items:
+                    item["destination_slug"] = slug
+                    item["destination_label"] = label
+                results.append((d, day_items))
+            except Exception as e:
+                sys.stderr.write(f"[WARN] Erro em {slug} ({d}): {e}\n")
+
+    flat = []
+    for _, items in sorted(results, key=lambda x: x[0]):
+        flat.extend(items)
+
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    out_file = os.path.join(OUTPUT_DIR, f"id_jovem_{origin}_{slug}.json")
+
+    # Se já existir arquivo anterior, mescla mantendo apenas datas >= hoje
+    today_iso = dt.date.today().isoformat()
+    merged = {}
+    if os.path.isfile(out_file):
+        try:
+            old_items = json.load(open(out_file, encoding="utf-8"))
+            for item in old_items:
+                if item.get("date", "") >= today_iso and item.get("date") not in dates:
+                    merged[(item["date"], item["trip_id"])] = item
+        except Exception:
+            pass
+
+    for item in flat:
+        merged[(item["date"], item["trip_id"])] = item
+
+    final_list = sorted(merged.values(), key=lambda x: (x["date"], x["departure_time"]))
+    with open(out_file, "w", encoding="utf-8") as f:
+        json.dump(final_list, f, indent=2, ensure_ascii=False)
+
+    c100 = sum(1 for r in final_list if r.get("id_jovem_100_seats", 0) > 0)
+    c50 = sum(1 for r in final_list if r.get("id_jovem_50_seats", 0) > 0)
+    print(f"  -> {label}: {len(final_list)} viagens salvas (100%: {c100} | 50%: {c50})", flush=True)
+    return len(final_list)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Atualizador contínuo buscraping ID Jovem")
+    parser.add_argument("--origin", default="recife-pe-todos", help="Slug de origem")
+    parser.add_argument("--days", type=int, default=35, help="Dias à frente a partir de hoje para varrer")
+    parser.add_argument("--start-date", default=None, help="Data inicial opcional YYYY-MM-DD (padrão: hoje)")
+    parser.add_argument("--workers", type=int, default=3, help="Workers por destino")
+    args = parser.parse_args()
+
+    start_dt = dt.date.fromisoformat(args.start_date) if args.start_date else dt.date.today()
+    dates = [(start_dt + dt.timedelta(days=i)).isoformat() for i in range(args.days)]
+
+    for slug, label in ALL_DESTINATIONS:
+        update_destination(args.origin, slug, label, dates, workers=args.workers)
+
+    all_data = generate_report.load_all_results()
+    generate_report.build_html(all_data)
+
+
+if __name__ == "__main__":
+    main()
