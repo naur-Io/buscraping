@@ -16,7 +16,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "a75b26df-50d6-35dc-832b-29dac5c1d7f9",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-01&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-01&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-01",
@@ -35,7 +37,9 @@
     "id_jovem_50_price": 100.0,
     "has_online_gratuity": true,
     "trip_id": "535c6acb-26bb-304d-8ce0-3adac6d5b01d",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-01&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-01&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-02",
@@ -54,7 +58,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "7573ac92-708b-306f-8829-9113189dd257",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-02&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-02&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-03",
@@ -73,7 +79,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "f6f36450-78d1-394d-b5e3-2d3d219c3859",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-03&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-03&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-04",
@@ -85,14 +93,16 @@
     "service_class": "Convencional",
     "departure_terminal": "Recife - Rodoviária",
     "arrival_terminal": "Novo Terminal Rodoviário de Salvador",
-    "regular_price": 359.99,
+    "regular_price": 394.88,
     "id_jovem_100_seats": 0,
     "id_jovem_100_price": 2.16,
     "id_jovem_50_seats": 2,
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "54c13205-1bf3-315e-86f5-9b1eb3a09a27",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-04&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-04&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-08",
@@ -111,7 +121,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "036d5673-8d97-31cb-a123-1e350c76774c",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-08&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-08&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-08",
@@ -130,7 +142,9 @@
     "id_jovem_50_price": 100.0,
     "has_online_gratuity": true,
     "trip_id": "2e0b80e3-9509-3068-8628-365625676aa1",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-08&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-08&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-09",
@@ -142,14 +156,16 @@
     "service_class": "Convencional",
     "departure_terminal": "Recife - Rodoviária",
     "arrival_terminal": "Novo Terminal Rodoviário de Salvador",
-    "regular_price": 307.66,
+    "regular_price": 255.33,
     "id_jovem_100_seats": 0,
     "id_jovem_100_price": 2.16,
     "id_jovem_50_seats": 2,
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "cfb85dc6-2b29-3825-b0c3-fa2d31501b78",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-09&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-09&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-10",
@@ -168,7 +184,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "76668b39-9e2f-3517-8d87-d26163411b44",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-10&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-10&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-11",
@@ -180,14 +198,16 @@
     "service_class": "Convencional",
     "departure_terminal": "Recife - Rodoviária",
     "arrival_terminal": "Novo Terminal Rodoviário de Salvador",
-    "regular_price": 307.66,
-    "id_jovem_100_seats": 1,
+    "regular_price": 255.33,
+    "id_jovem_100_seats": 0,
     "id_jovem_100_price": 2.16,
     "id_jovem_50_seats": 2,
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "ad5837e5-2d10-309e-8b06-f260f6009f07",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-11&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-11&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-15",
@@ -206,7 +226,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "4c95ebc0-fbda-3b6b-81bc-cb7abe1c8ed4",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-15&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-15&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-15",
@@ -225,7 +247,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "3dc45917-544b-3eaa-8a48-9c0afcd8edc9",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-15&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-15&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-15",
@@ -244,7 +268,9 @@
     "id_jovem_50_price": 100.0,
     "has_online_gratuity": true,
     "trip_id": "45e1fdd3-d0e1-3b17-b922-e878c770da19",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-15&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-15&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-16",
@@ -263,7 +289,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "52ea6c30-40df-346a-8597-48c06514358c",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-16&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-16&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-17",
@@ -282,7 +310,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "74c5b5cb-5590-39a7-b035-fe60fe4bb8fe",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-17&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-17&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-18",
@@ -301,7 +331,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "dbbf0e52-d8a6-3a4d-83ab-7e7a5741e969",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-18&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-18&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-22",
@@ -320,7 +352,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "82bd3693-47f3-3aa4-8030-e690e944fff6",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-22&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-22&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-22",
@@ -339,26 +373,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "ef8c7e93-b7a0-3f6d-97ac-799c336ceced",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-22&gratuity=true"
-  },
-  {
-    "date": "2026-12-22",
-    "weekday": "Ter",
-    "company": "Catedral",
-    "departure_time": "19:25",
-    "arrival_time": "09:45",
-    "duration": "14h 20m",
-    "service_class": "Convencional",
-    "departure_terminal": "Aeroporto Internacional do Recife/Guararapes",
-    "arrival_terminal": "Novo Terminal Rodoviário de Salvador",
-    "regular_price": 199.99,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 0.0,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 100.0,
-    "has_online_gratuity": true,
-    "trip_id": "d7f2e431-2e0d-332d-b53f-c14df4eb0c2e",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-22&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-22&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-23",
@@ -377,7 +394,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "1570be6f-3e28-3910-9bff-82a5f8d1136a",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-23&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-23&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-29",
@@ -396,7 +415,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "ea932d38-3915-3494-8d91-6a96f4ba6836",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-29&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-29&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-29",
@@ -415,7 +436,9 @@
     "id_jovem_50_price": 100.0,
     "has_online_gratuity": true,
     "trip_id": "a74cfc3e-253e-32af-81c3-7d7357f3f689",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-29&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-29&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2026-12-30",
@@ -434,7 +457,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "af2c109a-af82-3fb5-9ba2-b806670e94aa",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-30&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-30&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2027-01-05",
