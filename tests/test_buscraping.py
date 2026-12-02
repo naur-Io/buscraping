@@ -190,9 +190,15 @@ class TestReportGeneratorAndHtmlSafety(unittest.TestCase):
         self.assertIn('id="calendarCard"', html)
         self.assertIn('id="searchTicketsBtn"', html)
 
-        # Paginação e skeletons presentes
+        # Paginação no topo (próximo ao filtro geral) e skeletons presentes
         self.assertIn('id="paginationBar"', html)
         self.assertIn("skeleton-row", html)
+        filters_bar_start = html.index('class="filters-bar"')
+        table_wrap_start = html.index('class="table-wrap"')
+        page_size_pos = html.index('id="pageSizeSelect"')
+        self.assertGreater(page_size_pos, filters_bar_start)
+        self.assertLess(page_size_pos, table_wrap_start)
+        self.assertIn("Object.keys(STATE_NAMES).filter", html)
 
         # SRI do Leaflet e CSP presentes
         self.assertIn(generate_report.LEAFLET_JS_SRI, html)

@@ -901,6 +901,15 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       background: var(--bg-pill-active);
       color: var(--text-pill-active);
       border-color: var(--bg-pill-active);
+      opacity: 1;
+    }}
+
+    .state-pill.is-uncached {{
+      opacity: 0.78;
+    }}
+
+    .state-pill.is-uncached:hover {{
+      opacity: 1;
     }}
 
     .state-pill .chevron {{
@@ -1578,6 +1587,13 @@ def build_html(data: List[Dict[str, Any]]) -> None:
             <option value="Dom">Domingo</option>
           </select>
 
+          <select class="naur-select" id="pageSizeSelect" aria-label="Quantidade por página" title="Quantidade de passagens exibidas por página">
+            <option value="10">Exibir: 10</option>
+            <option value="20" selected>Exibir: 20</option>
+            <option value="50">Exibir: 50</option>
+            <option value="100">Exibir: 100</option>
+          </select>
+
           <button type="button" class="naur-btn active-period-chip" id="focusCalendarChip" title="Alterar período no calendário">
             Período: próximos 30 dias
           </button>
@@ -1624,10 +1640,6 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       <div class="pagination-bar" id="paginationBar">
         <div class="pagination-info">
           <span id="paginationSummary">Carregando passagens...</span>
-          <select class="naur-select" id="pageSizeSelect" aria-label="Itens por página" style="padding:5px 11px;font-size:11.5px">
-            <option value="20" selected>20 por página</option>
-            <option value="50">50 por página</option>
-          </select>
         </div>
         <div class="pagination-controls" id="paginationControls"></div>
       </div>
@@ -2900,7 +2912,13 @@ def build_html(data: List[Dict[str, Any]]) -> None:
 
     function renderStateFlags() {{
       const bar = document.getElementById('stateFlagsBar');
-      const ufs = Array.from(new Set(DATA.map(d => d.uf))).filter(Boolean).sort();
+      const allDestUfs = Object.keys(STATE_NAMES).filter(uf => uf !== currentOrigin.uf);
+      allDestUfs.sort((a, b) => {{
+        const hasA = DATA.some(d => d.uf === a) ? 0 : 1;
+        const hasB = DATA.some(d => d.uf === b) ? 0 : 1;
+        if (hasA !== hasB) return hasA - hasB;
+        return (STATE_NAMES[a] || a).localeCompare(STATE_NAMES[b] || b, 'pt-BR');
+      }});
       const originFlag = safeHttpUrl(FLAGS[currentOrigin.uf] || FLAGS['PE']);
 
       let html = `
@@ -2911,14 +2929,17 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         </button>
       `;
 
-      ufs.forEach(uf => {{
+      allDestUfs.forEach(uf => {{
         const items = DATA.filter(d => d.uf === uf);
-        const stateName = items[0]?.state_name || STATE_NAMES[uf] || uf;
+        const stateName = STATE_NAMES[uf] || items[0]?.state_name || uf;
         const c100 = items.filter(d => d.id_jovem_100_seats > 0).length;
         const flag = safeHttpUrl(FLAGS[uf] || originFlag);
-        const badgeText = c100 > 0 ? `${{c100}} grátis` : `${{items.length}}`;
+        const badgeText = items.length > 0
+          ? (c100 > 0 ? `${{c100}} grátis` : `${{items.length}}`)
+          : 'Buscar';
+        const uncachedCls = items.length === 0 && filterState !== uf ? 'is-uncached' : '';
         html += `
-          <button type="button" class="state-pill ${{filterState === uf ? 'active' : ''}}" data-uf="${{escHtml(uf)}}">
+          <button type="button" class="state-pill ${{uncachedCls}} ${{filterState === uf ? 'active' : ''}}" data-uf="${{escHtml(uf)}}">
             <img class="flag-icon" src="${{flag}}" alt="${{escHtml(uf)}}" />
             <span>${{escHtml(stateName)}} (${{escHtml(uf)}})</span>
             <span class="state-count">${{escHtml(badgeText)}}</span>
@@ -2929,7 +2950,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       bar.innerHTML = html;
     }}
 
-    document.getElementById('stateFlagsBar').addEventListener('click', (e) => {{
+    document.getElementById('stateFlagsBar').addEventListener('click', async (e) => {{
       const pill = e.target.closest('.state-pill[data-uf]');
       if (!pill) return;
       filterState = pill.dataset.uf;
@@ -2940,6 +2961,15 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       document.getElementById('activeStateLabel').textContent =
         filterState === 'all' ? `${{currentOrigin.uf}} > Todos os Estados` : `${{currentOrigin.uf}} > ${{filterState}}`;
       render();
+
+      // Se o estado clicado ainda não possui viagens carregadas em memória, faz busca ao vivo direcionada
+      if (filterState !== 'all' && !DATA.some(d => d.uf === filterState)) {{
+        if (activeScanAbort) {{
+          activeScanAbort.abort();
+          activeScanAbort = null;
+        }}
+        await runProgressiveLiveScan(currentOrigin, appliedStart, appliedEnd, DATA.slice());
+      }}
     }});
 
     function renderCarrierChips() {{
@@ -3061,8 +3091,10 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       filterWeekday = 'all';
       filterType = 'all';
       query = '';
+      pageSize = 20;
       currentPage = 1;
       document.getElementById('weekdaySelect').value = 'all';
+      document.getElementById('pageSizeSelect').value = '20';
       document.getElementById('searchBox').value = '';
       document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
       document.querySelector('[data-filter="all"]').classList.add('active');
