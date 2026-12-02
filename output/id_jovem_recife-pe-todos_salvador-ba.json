@@ -1,47 +1,5 @@
 [
   {
-    "date": "2026-12-01",
-    "weekday": "Ter",
-    "company": "Catedral",
-    "departure_time": "18:45",
-    "arrival_time": "09:45",
-    "duration": "15h 0m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "Novo Terminal Rodoviário de Salvador",
-    "regular_price": 359.99,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 2.16,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 185.55,
-    "has_online_gratuity": true,
-    "trip_id": "a75b26df-50d6-35dc-832b-29dac5c1d7f9",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-01&gratuity=true",
-    "destination_slug": "salvador-ba",
-    "destination_label": "Salvador, BA"
-  },
-  {
-    "date": "2026-12-01",
-    "weekday": "Ter",
-    "company": "Catedral",
-    "departure_time": "19:25",
-    "arrival_time": "09:45",
-    "duration": "14h 20m",
-    "service_class": "Convencional",
-    "departure_terminal": "Aeroporto Internacional do Recife/Guararapes",
-    "arrival_terminal": "Novo Terminal Rodoviário de Salvador",
-    "regular_price": 199.99,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 0.0,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 100.0,
-    "has_online_gratuity": true,
-    "trip_id": "535c6acb-26bb-304d-8ce0-3adac6d5b01d",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-01&gratuity=true",
-    "destination_slug": "salvador-ba",
-    "destination_label": "Salvador, BA"
-  },
-  {
     "date": "2026-12-02",
     "weekday": "Qua",
     "company": "Catedral",
@@ -378,6 +336,27 @@
     "destination_label": "Salvador, BA"
   },
   {
+    "date": "2026-12-22",
+    "weekday": "Ter",
+    "company": "Catedral",
+    "departure_time": "19:25",
+    "arrival_time": "09:45",
+    "duration": "14h 20m",
+    "service_class": "Convencional",
+    "departure_terminal": "Aeroporto Internacional do Recife/Guararapes",
+    "arrival_terminal": "Novo Terminal Rodoviário de Salvador",
+    "regular_price": 199.99,
+    "id_jovem_100_seats": 0,
+    "id_jovem_100_price": 0.0,
+    "id_jovem_50_seats": 2,
+    "id_jovem_50_price": 100.0,
+    "has_online_gratuity": true,
+    "trip_id": "d7f2e431-2e0d-332d-b53f-c14df4eb0c2e",
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2026-12-22&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
+  },
+  {
     "date": "2026-12-23",
     "weekday": "Qua",
     "company": "Catedral",
@@ -478,7 +457,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "0fc00683-8a7f-35be-86e1-61f9480b192f",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2027-01-05&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2027-01-05&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2027-01-05",
@@ -497,7 +478,9 @@
     "id_jovem_50_price": 185.55,
     "has_online_gratuity": true,
     "trip_id": "cf72d8c5-b154-3dd7-b674-2c7b9992a03e",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2027-01-05&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2027-01-05&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2027-01-05",
@@ -516,7 +499,9 @@
     "id_jovem_50_price": 100.0,
     "has_online_gratuity": true,
     "trip_id": "3b6e24de-e1c1-3e60-a76c-cddddf1084bb",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2027-01-05&gratuity=true"
+    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/salvador-ba?departureDate=2027-01-05&gratuity=true",
+    "destination_slug": "salvador-ba",
+    "destination_label": "Salvador, BA"
   },
   {
     "date": "2027-01-06",
