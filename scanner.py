@@ -104,7 +104,13 @@ def bff_get_json(relative_path: str, retries: int = 5) -> Optional[Dict[str, Any
     return None
 
 
-def fetch_trips_for_date(origin: str, destination: str, date_str: str, client_id: int = 2) -> List[Dict[str, Any]]:
+def fetch_trips_for_date(
+    origin: str,
+    destination: str,
+    date_str: str,
+    client_id: int = 2,
+    raise_on_error: bool = False,
+) -> List[Dict[str, Any]]:
     """Busca todas as viagens de uma rota e data na API v6 da ClickBus."""
     if not is_valid_slug(origin) or not is_valid_slug(destination):
         raise ValueError("Slug de origem ou destino inválido.")
@@ -115,7 +121,11 @@ def fetch_trips_for_date(origin: str, destination: str, date_str: str, client_id
     q_date = urllib.parse.quote(date_str, safe="")
     rel_path = f"/web/api/v6/trips?from={q_origin}&to={q_dest}&departureDate={q_date}&clientId={int(client_id)}"
     data = bff_get_json(rel_path)
-    return (data or {}).get("trips", [])
+    if data is None:
+        if raise_on_error:
+            raise RuntimeError(f"Falha ao obter dados da BFF para {origin} -> {destination} em {date_str}")
+        return []
+    return data.get("trips", [])
 
 
 def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, date_str: str) -> Optional[Dict[str, Any]]:
@@ -188,9 +198,15 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
     }
 
 
-def scan_date(origin: str, destination: str, date_str: str, company_filter: Optional[str] = None) -> List[Dict[str, Any]]:
+def scan_date(
+    origin: str,
+    destination: str,
+    date_str: str,
+    company_filter: Optional[str] = None,
+    raise_on_error: bool = False,
+) -> List[Dict[str, Any]]:
     """Busca e verifica todas as viagens convencionais com gratuidade online de uma data."""
-    trips = fetch_trips_for_date(origin, destination, date_str)
+    trips = fetch_trips_for_date(origin, destination, date_str, raise_on_error=raise_on_error)
     candidate_trips = []
     for t in trips:
         parts = t.get("parts") or []

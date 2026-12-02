@@ -42,11 +42,15 @@ ALL_DESTINATIONS = [
 ]
 
 
-def update_destination(origin: str, slug: str, label: str, dates: list, workers: int = 3) -> int:
+def update_destination(origin: str, slug: str, label: str, dates: list, workers: int = 2) -> int:
     print(f"=== Atualizando {label} ({slug}) — {len(dates)} dias ===", flush=True)
     results = []
+    succeeded_dates = set()
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
-        future_map = {executor.submit(scanner.scan_date, origin, slug, d): d for d in dates}
+        future_map = {
+            executor.submit(scanner.scan_date, origin, slug, d, None, True): d
+            for d in dates
+        }
         for fut in concurrent.futures.as_completed(future_map):
             d = future_map[fut]
             try:
@@ -55,8 +59,9 @@ def update_destination(origin: str, slug: str, label: str, dates: list, workers:
                     item["destination_slug"] = slug
                     item["destination_label"] = label
                 results.append((d, day_items))
+                succeeded_dates.add(d)
             except Exception as e:
-                sys.stderr.write(f"[WARN] Erro em {slug} ({d}): {e}\n")
+                sys.stderr.write(f"[WARN] Preservando cache anterior para {slug} ({d}): {e}\n")
 
     flat = []
     for _, items in sorted(results, key=lambda x: x[0]):
@@ -65,14 +70,15 @@ def update_destination(origin: str, slug: str, label: str, dates: list, workers:
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     out_file = os.path.join(OUTPUT_DIR, f"id_jovem_{origin}_{slug}.json")
 
-    # Se já existir arquivo anterior, mescla mantendo apenas datas >= hoje
+    # Preserva viagens futuras existentes para datas que não foram consultadas OU falharam (ex: HTTP 429/403 no CI)
     today_iso = dt.date.today().isoformat()
     merged = {}
     if os.path.isfile(out_file):
         try:
-            old_items = json.load(open(out_file, encoding="utf-8"))
+            with open(out_file, encoding="utf-8") as f_old:
+                old_items = json.load(f_old)
             for item in old_items:
-                if item.get("date", "") >= today_iso and item.get("date") not in dates:
+                if item.get("date", "") >= today_iso and item.get("date") not in succeeded_dates:
                     merged[(item["date"], item["trip_id"])] = item
         except Exception:
             pass

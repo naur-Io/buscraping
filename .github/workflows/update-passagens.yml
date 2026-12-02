@@ -37,7 +37,8 @@ jobs:
             echo "Valor inválido para days: $DAYS (permitido: 1..60)" >&2
             exit 1
           fi
-          python3 update_all.py --days "$DAYS" --workers 3
+          python3 update_all.py --days "$DAYS" --workers 2
+          python3 -m unittest discover -s tests -v
 
       - name: Commit e Push das novas passagens encontradas
         run: |
