@@ -29,8 +29,14 @@ jobs:
           python-version: "3.12"
 
       - name: Executar varredura ClickBus BFF v6/v5 e atualizar index.html
+        env:
+          INPUT_DAYS: ${{ github.event.inputs.days }}
         run: |
-          DAYS="${{ github.event.inputs.days || '35' }}"
+          DAYS="${INPUT_DAYS:-35}"
+          if ! [[ "$DAYS" =~ ^[0-9]+$ ]] || [ "$DAYS" -lt 1 ] || [ "$DAYS" -gt 60 ]; then
+            echo "Valor inválido para days: $DAYS (permitido: 1..60)" >&2
+            exit 1
+          fi
           python3 update_all.py --days "$DAYS" --workers 3
 
       - name: Commit e Push das novas passagens encontradas
