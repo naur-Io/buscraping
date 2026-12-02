@@ -16,6 +16,7 @@ import sys
 
 import scanner
 import generate_report
+from geo_catalog import is_valid_iso_date, is_valid_slug
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
@@ -80,8 +81,10 @@ def update_destination(origin: str, slug: str, label: str, dates: list, workers:
         merged[(item["date"], item["trip_id"])] = item
 
     final_list = sorted(merged.values(), key=lambda x: (x["date"], x["departure_time"]))
-    with open(out_file, "w", encoding="utf-8") as f:
+    tmp_file = f"{out_file}.tmp"
+    with open(tmp_file, "w", encoding="utf-8") as f:
         json.dump(final_list, f, indent=2, ensure_ascii=False)
+    os.replace(tmp_file, out_file)
 
     c100 = sum(1 for r in final_list if r.get("id_jovem_100_seats", 0) > 0)
     c50 = sum(1 for r in final_list if r.get("id_jovem_50_seats", 0) > 0)
@@ -96,6 +99,15 @@ def main():
     parser.add_argument("--start-date", default=None, help="Data inicial opcional YYYY-MM-DD (padrão: hoje)")
     parser.add_argument("--workers", type=int, default=3, help="Workers por destino")
     args = parser.parse_args()
+
+    if not is_valid_slug(args.origin):
+        parser.error("Slug --origin inválido.")
+    if args.days < 1 or args.days > 90:
+        parser.error("--days deve estar entre 1 e 90.")
+    if args.workers < 1 or args.workers > 8:
+        parser.error("--workers deve estar entre 1 e 8.")
+    if args.start_date and not is_valid_iso_date(args.start_date, max_past_days=2, max_future_days=180):
+        parser.error("--start-date inválida.")
 
     start_dt = dt.date.fromisoformat(args.start_date) if args.start_date else dt.date.today()
     dates = [(start_dt + dt.timedelta(days=i)).isoformat() for i in range(args.days)]

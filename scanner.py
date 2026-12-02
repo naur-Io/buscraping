@@ -28,21 +28,27 @@ import urllib.request
 import uuid
 from typing import Any, Dict, List, Optional
 
+from geo_catalog import is_valid_iso_date, is_valid_slug
+
+MAX_RESPONSE_BYTES = 4 * 1024 * 1024  # 4 MiB cap contra payloads gigantes / OOM
+TRIP_ID_RE_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_:")
+
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
 )
-DEFAULT_SECRET = "2a8e4222-9c42-342e-efa5-9132c8ode00e"
+DEFAULT_PX_SALT = os.environ.get("CLICKBUS_PX_SALT", "2a8e4222-9c42-342e-efa5-9132c8ode00e")
+CB_FRONT_VERSION = os.environ.get("CLICKBUS_FRONT_VERSION", "0.17.32")
 BFF_BASE_URL = "https://bff.clickbus.com"
 WEB_BASE_URL = "https://www.clickbus.com.br"
 
 WEEKDAYS_PT = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 
 
-def generate_st_cb_px(relative_path: str, fp_cb: str, user_agent: str = USER_AGENT, secret: str = DEFAULT_SECRET) -> str:
+def generate_st_cb_px(relative_path: str, fp_cb: str, user_agent: str = USER_AGENT, salt: str = DEFAULT_PX_SALT) -> str:
     """Assina o payload exigido pelo header st-cb-px da ClickBus."""
     payload = {
-        "s": secret,
+        "s": salt,
         "u": relative_path,
         "e": {
             "fp-cb": fp_cb,
@@ -71,12 +77,16 @@ def bff_get_json(relative_path: str, retries: int = 5) -> Optional[Dict[str, Any
                 "fp-cb": fp_cb,
                 "x-transaction-id": tx_id,
                 "st-cb-px": token,
-                "cb-front-version": "0.17.32",
+                "cb-front-version": CB_FRONT_VERSION,
             },
         )
         try:
             with urllib.request.urlopen(req, timeout=15) as resp:
-                return json.loads(resp.read().decode("utf-8", errors="ignore"))
+                raw = resp.read(MAX_RESPONSE_BYTES + 1)
+                if len(raw) > MAX_RESPONSE_BYTES:
+                    sys.stderr.write(f"[WARN] Payload excedeu limite em {relative_path}\n")
+                    return None
+                return json.loads(raw.decode("utf-8", errors="ignore"))
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
@@ -96,7 +106,14 @@ def bff_get_json(relative_path: str, retries: int = 5) -> Optional[Dict[str, Any
 
 def fetch_trips_for_date(origin: str, destination: str, date_str: str, client_id: int = 2) -> List[Dict[str, Any]]:
     """Busca todas as viagens de uma rota e data na API v6 da ClickBus."""
-    rel_path = f"/web/api/v6/trips?from={origin}&to={destination}&departureDate={date_str}&clientId={client_id}"
+    if not is_valid_slug(origin) or not is_valid_slug(destination):
+        raise ValueError("Slug de origem ou destino inválido.")
+    if not is_valid_iso_date(date_str, max_past_days=365, max_future_days=365):
+        raise ValueError("Data de viagem inválida.")
+    q_origin = urllib.parse.quote(origin, safe="")
+    q_dest = urllib.parse.quote(destination, safe="")
+    q_date = urllib.parse.quote(date_str, safe="")
+    rel_path = f"/web/api/v6/trips?from={q_origin}&to={q_dest}&departureDate={q_date}&clientId={int(client_id)}"
     data = bff_get_json(rel_path)
     return (data or {}).get("trips", [])
 
@@ -118,13 +135,14 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
     if "convencional" not in service_class.lower():
         return None
 
-    trip_id = p0.get("tripId")
-    if not trip_id:
+    trip_id = str(p0.get("tripId") or "")
+    if not trip_id or len(trip_id) > 128 or not all(c in TRIP_ID_RE_CHARS for c in trip_id):
         return None
 
     # Se hasGratuityCheckout for False (ex: Itapemirim na ClickBus), nem precisa gastar request se não quiser,
     # mas consultamos v5 para confirmar o objeto `discounts`
-    rel_path = f"/web/api/v5/trips/{trip_id}?clientId=2&discount=true"
+    q_trip_id = urllib.parse.quote(trip_id, safe="")
+    rel_path = f"/web/api/v5/trips/{q_trip_id}?clientId=2&discount=true"
     detail = bff_get_json(rel_path)
     if not detail:
         return None
@@ -252,6 +270,13 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=4, help="Threads simultâneas")
     parser.add_argument("--output-dir", default="output", help="Pasta para salvar JSON, CSV e resumo WhatsApp")
     args = parser.parse_args()
+
+    if not is_valid_slug(args.origin) or not is_valid_slug(args.destination):
+        parser.error("Slugs --origin e --destination devem conter apenas letras minúsculas, números e hífens.")
+    if args.days < 1 or args.days > 90:
+        parser.error("--days deve estar entre 1 e 90.")
+    if args.workers < 1 or args.workers > 8:
+        parser.error("--workers deve estar entre 1 e 8.")
 
     start_dt = dt.date.fromisoformat(args.start_date)
     dates = [(start_dt + dt.timedelta(days=i)).isoformat() for i in range(args.days)]
