@@ -1,26 +1,5 @@
 [
   {
-    "date": "2026-12-03",
-    "weekday": "Qui",
-    "company": "Gontijo",
-    "departure_time": "16:00",
-    "arrival_time": "17:35",
-    "duration": "2d 1h 35m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "São Paulo - Rodoviária do Tietê",
-    "regular_price": 772.12,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 0.0,
-    "id_jovem_50_seats": 1,
-    "id_jovem_50_price": 0.0,
-    "has_online_gratuity": true,
-    "trip_id": "2778cfd3-ac75-339e-ac20-86f9bbe76930",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/sao-paulo-sp-todos?departureDate=2026-12-03&gratuity=true",
-    "destination_slug": "sao-paulo-sp-todos",
-    "destination_label": "São Paulo, SP"
-  },
-  {
     "date": "2026-12-10",
     "weekday": "Qui",
     "company": "Gontijo",
