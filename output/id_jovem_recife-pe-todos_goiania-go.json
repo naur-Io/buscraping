@@ -1,26 +1,5 @@
 [
   {
-    "date": "2026-12-04",
-    "weekday": "Sex",
-    "company": "Catedral",
-    "departure_time": "10:00",
-    "arrival_time": "10:40",
-    "duration": "2d 0h 40m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "Goiânia - Rodoviária",
-    "regular_price": 961.99,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 3.93,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 631.44,
-    "has_online_gratuity": true,
-    "trip_id": "cdf1bd91-086c-3560-bb75-9fc7857aedf3",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/goiania-go?departureDate=2026-12-04&gratuity=true",
-    "destination_slug": "goiania-go",
-    "destination_label": "Goiânia, GO"
-  },
-  {
     "date": "2026-12-11",
     "weekday": "Sex",
     "company": "Catedral",

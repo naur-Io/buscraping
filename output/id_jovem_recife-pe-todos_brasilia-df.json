@@ -1,26 +1,5 @@
 [
   {
-    "date": "2026-12-04",
-    "weekday": "Sex",
-    "company": "Catedral",
-    "departure_time": "10:00",
-    "arrival_time": "06:40",
-    "duration": "1d 20h 40m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "Brasilia - Rodoviária",
-    "regular_price": 1351.84,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 2.51,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 620.73,
-    "has_online_gratuity": true,
-    "trip_id": "f8760932-28d3-301a-9d55-efdff28c92f1",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/brasilia-df?departureDate=2026-12-04&gratuity=true",
-    "destination_slug": "brasilia-df",
-    "destination_label": "Brasília, DF"
-  },
-  {
     "date": "2026-12-11",
     "weekday": "Sex",
     "company": "Catedral",

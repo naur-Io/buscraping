@@ -1,26 +1,5 @@
 [
   {
-    "date": "2026-12-04",
-    "weekday": "Sex",
-    "company": "Catedral",
-    "departure_time": "01:45",
-    "arrival_time": "03:50",
-    "duration": "2h 5m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "Joao Pessoa - Rodoviária",
-    "regular_price": 99.99,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 0.0,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 54.47,
-    "has_online_gratuity": true,
-    "trip_id": "eb41ab27-3e5d-363b-ace7-55dd6b723f14",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/joao-pessoa-pb?departureDate=2026-12-04&gratuity=true",
-    "destination_slug": "joao-pessoa-pb",
-    "destination_label": "João Pessoa, PB"
-  },
-  {
     "date": "2026-12-08",
     "weekday": "Ter",
     "company": "Catedral",
