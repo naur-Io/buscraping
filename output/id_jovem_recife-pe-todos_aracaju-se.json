@@ -210,27 +210,6 @@
     "destination_label": "Aracaju, SE"
   },
   {
-    "date": "2026-12-17",
-    "weekday": "Qui",
-    "company": "Catedral",
-    "departure_time": "18:55",
-    "arrival_time": "05:15",
-    "duration": "10h 20m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "Aracaju - Rodoviária",
-    "regular_price": 169.99,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 0.0,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 89.47,
-    "has_online_gratuity": true,
-    "trip_id": "294f2c79-3411-3082-847b-7456bf75b890",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-17&gratuity=true",
-    "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
-  },
-  {
     "date": "2026-12-18",
     "weekday": "Sex",
     "company": "Catedral",
