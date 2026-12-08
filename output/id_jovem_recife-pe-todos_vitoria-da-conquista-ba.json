@@ -1,26 +1,5 @@
 [
   {
-    "date": "2026-12-07",
-    "weekday": "Seg",
-    "company": "Gontijo",
-    "departure_time": "20:33",
-    "arrival_time": "21:01",
-    "duration": "1d 0h 28m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "Vitoria Da Conquista - Rodoviária",
-    "regular_price": 574.0,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 0.0,
-    "id_jovem_50_seats": 1,
-    "id_jovem_50_price": 0.0,
-    "has_online_gratuity": true,
-    "trip_id": "af113b02-a9fe-3fb4-bf06-b358f6547806",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/vitoria-da-conquista-ba?departureDate=2026-12-07&gratuity=true",
-    "destination_slug": "vitoria-da-conquista-ba",
-    "destination_label": "Vitória da Conquista, BA"
-  },
-  {
     "date": "2026-12-09",
     "weekday": "Qua",
     "company": "Gontijo",

@@ -1,26 +1,5 @@
 [
   {
-    "date": "2026-12-07",
-    "weekday": "Seg",
-    "company": "Gontijo",
-    "departure_time": "20:33",
-    "arrival_time": "07:37",
-    "duration": "2d 9h 7m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "Ipatinga - Rodoviária",
-    "regular_price": 707.14,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 0.0,
-    "id_jovem_50_seats": 1,
-    "id_jovem_50_price": 0.0,
-    "has_online_gratuity": true,
-    "trip_id": "bfb13e54-dfc9-3386-90e9-3df0826029c9",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/rio-de-janeiro-rj-todos?departureDate=2026-12-07&gratuity=true",
-    "destination_slug": "rio-de-janeiro-rj-todos",
-    "destination_label": "Rio de Janeiro, RJ"
-  },
-  {
     "date": "2026-12-14",
     "weekday": "Seg",
     "company": "Gontijo",
