@@ -1,26 +1,5 @@
 [
   {
-    "date": "2026-12-08",
-    "weekday": "Ter",
-    "company": "Catedral",
-    "departure_time": "18:45",
-    "arrival_time": "04:40",
-    "duration": "1d 14h 5m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "Aracaju - Rodoviária",
-    "regular_price": 576.77,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 0.0,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 134.47,
-    "has_online_gratuity": true,
-    "trip_id": "b07644de-7e19-3097-9f71-1778525974f5",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/vitoria-es?departureDate=2026-12-08&gratuity=true",
-    "destination_slug": "vitoria-es",
-    "destination_label": "Vitória, ES"
-  },
-  {
     "date": "2026-12-11",
     "weekday": "Sex",
     "company": "Catedral",
