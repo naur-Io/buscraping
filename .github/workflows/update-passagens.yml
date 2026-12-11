@@ -2,8 +2,8 @@ name: Atualizador Contínuo ID Jovem (buscraping)
 
 on:
   schedule:
-    # Roda automaticamente a cada 6 horas todos os dias
-    - cron: "0 */6 * * *"
+    # Roda automaticamente todos os dias às 05:00 BRT (UTC-3 = 08:00 UTC)
+    - cron: "0 8 * * *"
   workflow_dispatch:
     inputs:
       days:

@@ -13,6 +13,7 @@ server.py — Servidor HTTP híbrido opcional do Buscraping com proteções defe
 
 import argparse
 import collections
+import datetime as dt
 import http.server
 import json
 import os
@@ -66,21 +67,27 @@ def build_seat_map_url(trip_id: str, origin: str, destination: str) -> str:
     return f"https://www.clickbus.com.br/viagem?{params}"
 
 
+def _resolve_slug_meta(slug: str) -> Dict[str, str]:
+    meta = DEST_META.get(slug)
+    if meta:
+        return meta
+    parts = slug.split("-")
+    uf = parts[-2].upper() if len(parts) >= 2 and parts[-1] == "todos" else parts[-1].upper()
+    if uf not in STATE_NAMES:
+        uf = "PE"
+    city_words = parts[:-2] if parts[-1] == "todos" else parts[:-1]
+    city = " ".join(w.capitalize() for w in city_words) or slug
+    return {
+        "label": f"{city}, {uf}",
+        "uf": uf,
+        "state": STATE_NAMES.get(uf, uf),
+        "city": city,
+    }
+
+
 def enrich_trip_items(items: List[Dict[str, Any]], origin: str, destination: str) -> List[Dict[str, Any]]:
-    meta = DEST_META.get(destination)
-    if not meta:
-        parts = destination.split("-")
-        uf = parts[-2].upper() if len(parts) >= 2 and parts[-1] == "todos" else parts[-1].upper()
-        if uf not in STATE_NAMES:
-            uf = "PE"
-        city_words = parts[:-2] if parts[-1] == "todos" else parts[:-1]
-        city = " ".join(w.capitalize() for w in city_words) or destination
-        meta = {
-            "label": f"{city}, {uf}",
-            "uf": uf,
-            "state": STATE_NAMES.get(uf, uf),
-            "city": city,
-        }
+    orig_meta = _resolve_slug_meta(origin)
+    meta = _resolve_slug_meta(destination)
 
     enriched = []
     for raw in items:
@@ -88,6 +95,10 @@ def enrich_trip_items(items: List[Dict[str, Any]], origin: str, destination: str
             continue
         item = dict(raw)
         item["origin_slug"] = origin
+        item["origin_label"] = orig_meta["label"]
+        item["origin_uf"] = orig_meta["uf"]
+        item["origin_state_name"] = orig_meta["state"]
+        item["origin_flag_url"] = STATE_FLAGS.get(orig_meta["uf"], "")
         item["destination_slug"] = destination
         item["destination_label"] = meta["label"]
         item["uf"] = meta["uf"]
@@ -453,6 +464,40 @@ class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
             self._conn_sem.release()
 
 
+def _seconds_until_next_hour(target_hour: int, now: Optional[dt.datetime] = None) -> float:
+    """Calcula quantos segundos faltam até a próxima ocorrência de target_hour:00:00 (horário local)."""
+    current = now or dt.datetime.now()
+    next_run = current.replace(hour=target_hour, minute=0, second=0, microsecond=0)
+    if next_run <= current:
+        next_run += dt.timedelta(days=1)
+    return max(1.0, (next_run - current).total_seconds())
+
+
+def start_daily_auto_updater(target_hour: int = 5, stop_event: Optional[threading.Event] = None) -> Optional[threading.Thread]:
+    """Inicia thread daemon que atualiza todas as passagens diariamente no horário configurado (padrão: 05:00)."""
+    if target_hour < 0 or target_hour > 23:
+        return None
+    stop_ev = stop_event or threading.Event()
+
+    def _loop() -> None:
+        import update_all
+
+        while not stop_ev.is_set():
+            wait_secs = _seconds_until_next_hour(target_hour)
+            if stop_ev.wait(wait_secs):
+                break
+            try:
+                print(f"[auto-update] Iniciando atualização diária das {target_hour:02d}:00...", flush=True)
+                update_all.run_update(days=35, workers=2)
+                print("[auto-update] Atualização diária concluída.", flush=True)
+            except Exception as exc:
+                print(f"[auto-update] Falha na atualização diária: {exc}", flush=True)
+
+    t = threading.Thread(target=_loop, name="daily-auto-updater", daemon=True)
+    t.start()
+    return t
+
+
 def create_server(host: str = "127.0.0.1", port: int = 8000, allowed_hosts: Optional[Set[str]] = None) -> ThreadingHTTPServer:
     BuscrapingRequestHandler.extra_allowed_hosts = set(allowed_hosts or set())
     return ThreadingHTTPServer((host, port), BuscrapingRequestHandler)
@@ -463,7 +508,18 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1", help="Endereço de bind (padrão seguro: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8000, help="Porta HTTP (padrão: 8000)")
     parser.add_argument("--allow-host", action="append", default=[], help="Hosts extras permitidos no header Host")
+    parser.add_argument(
+        "--auto-update-hour",
+        type=int,
+        default=5,
+        help="Hora local (0-23) para atualização automática diária das passagens (padrão: 5; -1 desativa)",
+    )
     args = parser.parse_args()
+
+    stop_ev = threading.Event()
+    if 0 <= args.auto_update_hour <= 23:
+        start_daily_auto_updater(args.auto_update_hour, stop_ev)
+        print(f"Atualização automática diária agendada para as {args.auto_update_hour:02d}:00.")
 
     srv = create_server(args.host, args.port, set(h.lower() for h in args.allow_host))
     print(f"Buscraping servidor híbrido rodando em http://{args.host}:{args.port}")
@@ -472,6 +528,7 @@ def main() -> None:
     except KeyboardInterrupt:
         print("\nEncerrando servidor...")
     finally:
+        stop_ev.set()
         srv.server_close()
 
 

@@ -79,11 +79,17 @@ def update_destination(origin: str, slug: str, label: str, dates: list, workers:
                 old_items = json.load(f_old)
             for item in old_items:
                 if item.get("date", "") >= today_iso and item.get("date") not in succeeded_dates:
+                    item.setdefault("origin_slug", origin)
+                    item.setdefault("destination_slug", slug)
+                    item.setdefault("destination_label", label)
                     merged[(item["date"], item["trip_id"])] = item
         except Exception:
             pass
 
     for item in flat:
+        item["origin_slug"] = origin
+        item["destination_slug"] = slug
+        item["destination_label"] = label
         merged[(item["date"], item["trip_id"])] = item
 
     final_list = sorted(merged.values(), key=lambda x: (x["date"], x["departure_time"]))
@@ -98,12 +104,33 @@ def update_destination(origin: str, slug: str, label: str, dates: list, workers:
     return len(final_list)
 
 
+def run_update(
+    origin: str = "recife-pe-todos",
+    days: int = 35,
+    start_date: str | None = None,
+    workers: int = 3,
+    include_return: bool = True,
+) -> None:
+    start_dt = dt.date.fromisoformat(start_date) if start_date else dt.date.today()
+    dates = [(start_dt + dt.timedelta(days=i)).isoformat() for i in range(days)]
+    origin_meta = generate_report.resolve_slug_meta(origin)
+
+    for slug, label in ALL_DESTINATIONS:
+        update_destination(origin, slug, label, dates, workers=workers)
+        if include_return:
+            update_destination(slug, origin, origin_meta["label"], dates, workers=workers)
+
+    all_data = generate_report.load_all_results()
+    generate_report.build_html(all_data)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Atualizador contínuo buscraping ID Jovem")
     parser.add_argument("--origin", default="recife-pe-todos", help="Slug de origem")
     parser.add_argument("--days", type=int, default=35, help="Dias à frente a partir de hoje para varrer")
     parser.add_argument("--start-date", default=None, help="Data inicial opcional YYYY-MM-DD (padrão: hoje)")
     parser.add_argument("--workers", type=int, default=3, help="Workers por destino")
+    parser.add_argument("--no-return", action="store_true", help="Não varrer rotas de volta")
     args = parser.parse_args()
 
     if not is_valid_slug(args.origin):
@@ -115,14 +142,13 @@ def main():
     if args.start_date and not is_valid_iso_date(args.start_date, max_past_days=2, max_future_days=180):
         parser.error("--start-date inválida.")
 
-    start_dt = dt.date.fromisoformat(args.start_date) if args.start_date else dt.date.today()
-    dates = [(start_dt + dt.timedelta(days=i)).isoformat() for i in range(args.days)]
-
-    for slug, label in ALL_DESTINATIONS:
-        update_destination(args.origin, slug, label, dates, workers=args.workers)
-
-    all_data = generate_report.load_all_results()
-    generate_report.build_html(all_data)
+    run_update(
+        origin=args.origin,
+        days=args.days,
+        start_date=args.start_date,
+        workers=args.workers,
+        include_return=not args.no_return,
+    )
 
 
 if __name__ == "__main__":

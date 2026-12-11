@@ -48,3 +48,71 @@ test('XSS sanitization and safeHttpUrl block script injection and javascript: UR
   assert.equal(ctx.safeHttpUrl('data:text/html,<script>alert(1)</script>'), '#');
   assert.equal(ctx.safeHttpUrl('https://www.clickbus.com.br/viagem?tripId=123'), 'https://www.clickbus.com.br/viagem?tripId=123');
 });
+
+test('Compact V (Voucher) formatting renders clean voucher badges', () => {
+  const fmtMoneyMatch = appScript.match(/function fmtMoney\([^)]*\)\s*\{[\s\S]*?\n    \}/);
+  const seatsMatch = appScript.match(/function formatSeatsLabel\(count\)\s*\{[\s\S]*?\n    \}/);
+  const offerMatch = appScript.match(/function formatOfferBadgeText\(seats,\s*price,\s*isFree\)\s*\{[\s\S]*?\n    \}/);
+  const titleMatch = appScript.match(/function formatOfferTitle\(seats,\s*price,\s*isFree\)\s*\{[\s\S]*?\n    \}/);
+  assert.ok(fmtMoneyMatch && seatsMatch && offerMatch && titleMatch);
+
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(
+    `${fmtMoneyMatch[0]}\n${seatsMatch[0]}\n${offerMatch[0]}\n${titleMatch[0]}\n` +
+    `this.formatSeatsLabel = formatSeatsLabel; this.formatOfferBadgeText = formatOfferBadgeText; this.formatOfferTitle = formatOfferTitle;`,
+    ctx
+  );
+
+  assert.equal(ctx.formatSeatsLabel(1), '1V');
+  assert.equal(ctx.formatSeatsLabel(2), '2V');
+
+  const freeText = ctx.formatOfferBadgeText(2, 0, true);
+  assert.ok(freeText.startsWith('2V • '));
+
+  const halfText = ctx.formatOfferBadgeText(2, 85, false);
+  assert.ok(halfText.startsWith('2V • '));
+  assert.ok(ctx.formatOfferTitle(2, 85, false).includes('Vouchers'));
+});
+
+test('Round-trip helpers identify ida vs volta and partner endpoint', () => {
+  const dirMatch = appScript.match(/function getTripDirection\(r\)\s*\{[\s\S]*?\n    \}/);
+  const partnerMatch = appScript.match(/function getTripPartner\(r\)\s*\{[\s\S]*?\n    \}/);
+  assert.ok(dirMatch && partnerMatch);
+
+  const ctx = {
+    currentOrigin: { slug: 'recife-pe-todos', uf: 'PE' },
+    STATE_NAMES: { PE: 'Pernambuco', BA: 'Bahia' },
+    FLAGS: { PE: 'https://example.com/pe.svg', BA: 'https://example.com/ba.svg' },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(
+    `${dirMatch[0]}\n${partnerMatch[0]}\n` +
+    `this.getTripDirection = getTripDirection; this.getTripPartner = getTripPartner;`,
+    ctx
+  );
+
+  const idaTrip = {
+    origin_slug: 'recife-pe-todos',
+    destination_slug: 'salvador-ba',
+    destination_label: 'Salvador, BA',
+    uf: 'BA',
+    state_name: 'Bahia',
+  };
+  const voltaTrip = {
+    origin_slug: 'salvador-ba',
+    origin_label: 'Salvador, BA',
+    origin_uf: 'BA',
+    origin_state_name: 'Bahia',
+    destination_slug: 'recife-pe-todos',
+    destination_label: 'Recife, PE',
+    uf: 'PE',
+    state_name: 'Pernambuco',
+  };
+
+  assert.equal(ctx.getTripDirection(idaTrip), 'ida');
+  assert.equal(ctx.getTripPartner(idaTrip).uf, 'BA');
+  assert.equal(ctx.getTripDirection(voltaTrip), 'volta');
+  assert.equal(ctx.getTripPartner(voltaTrip).uf, 'BA');
+  assert.equal(ctx.getTripPartner(voltaTrip).label, 'Salvador, BA');
+});

@@ -66,24 +66,86 @@ def build_seat_map_url(trip_id: str, origin: str, destination: str) -> str:
     return f"https://www.clickbus.com.br/viagem?{params}"
 
 
+def resolve_slug_meta(slug: str) -> Dict[str, str]:
+    meta = DEST_META.get(slug)
+    if meta:
+        return meta
+    parts = slug.split("-")
+    uf = parts[-2].upper() if len(parts) >= 2 and parts[-1] == "todos" else parts[-1].upper()
+    if uf not in STATE_NAMES:
+        uf = "BR"
+    city_words = parts[:-2] if parts[-1] == "todos" else parts[:-1]
+    city = " ".join(w.capitalize() for w in city_words) or slug.upper()
+    return {
+        "label": f"{city}, {uf}",
+        "uf": uf,
+        "state": STATE_NAMES.get(uf, "Outros"),
+        "city": city,
+    }
+
+
 def load_all_results() -> List[Dict[str, Any]]:
     all_items: List[Dict[str, Any]] = []
-    for path in sorted(glob.glob(os.path.join(OUTPUT_DIR, "id_jovem_recife-pe-todos_*.json"))):
+    default_origin = "recife-pe-todos"
+    default_orig_meta = resolve_slug_meta(default_origin)
+
+    files = sorted(
+        set(
+            glob.glob(os.path.join(OUTPUT_DIR, f"id_jovem_{default_origin}_*.json"))
+            + glob.glob(os.path.join(OUTPUT_DIR, f"id_jovem_*_{default_origin}.json"))
+        )
+    )
+
+    for path in files:
         fname = os.path.basename(path)
-        slug = fname.replace("id_jovem_recife-pe-todos_", "").replace(".json", "")
-        meta = DEST_META.get(slug, {"label": slug.upper(), "uf": "BR", "state": "Outros"})
+        if fname.startswith(f"id_jovem_{default_origin}_"):
+            origin_slug = default_origin
+            dest_slug = fname[len(f"id_jovem_{default_origin}_") : -len(".json")]
+        elif fname.endswith(f"_{default_origin}.json"):
+            origin_slug = fname[len("id_jovem_") : -len(f"_{default_origin}.json")]
+            dest_slug = default_origin
+        else:
+            continue
+
+        orig_meta = resolve_slug_meta(origin_slug) if origin_slug != default_origin else default_orig_meta
+        dest_meta = resolve_slug_meta(dest_slug)
+        direction = "ida" if origin_slug == default_origin else "volta"
+
         try:
             with open(path, encoding="utf-8") as f:
                 items = json.load(f)
             for item in items:
-                item["origin_slug"] = "recife-pe-todos"
-                item["destination_slug"] = slug
-                item["destination_label"] = meta["label"]
-                item["uf"] = meta["uf"]
-                item["state_name"] = meta["state"]
-                item["flag_url"] = STATE_FLAGS.get(meta["uf"], "")
+                item["origin_slug"] = origin_slug
+                item["origin_label"] = orig_meta["label"]
+                item["origin_uf"] = orig_meta["uf"]
+                item["origin_state_name"] = orig_meta["state"]
+                item["origin_flag_url"] = STATE_FLAGS.get(orig_meta["uf"], "")
+                item["destination_slug"] = dest_slug
+                item["destination_label"] = dest_meta["label"]
+                item["uf"] = dest_meta["uf"]
+                item["state_name"] = dest_meta["state"]
+                item["flag_url"] = STATE_FLAGS.get(dest_meta["uf"], "")
+                item["direction"] = direction
+
+                reg_price = float(item.get("regular_price") or 0.0)
+                s100 = int(item.get("id_jovem_100_seats") or 0)
+                p100 = float(item.get("id_jovem_100_price") or 0.0)
+                s50 = int(item.get("id_jovem_50_seats") or 0)
+                p50 = float(item.get("id_jovem_50_price") or 0.0)
+
+                if s100 > 0 and reg_price > 0 and p100 >= reg_price * 0.25:
+                    if s50 == 0 and p100 <= reg_price * 0.65:
+                        item["id_jovem_50_seats"] = s100
+                        item["id_jovem_50_price"] = p100
+                    item["id_jovem_100_seats"] = 0
+                    item["validation_status"] = "unverified"
+                    item["validation_note"] = "Percentual 100% divergente do valor; reclassificado para 50% / não verificado"
+                elif not item.get("validation_status"):
+                    item["validation_status"] = "unverified"
+                    item["validation_note"] = "Resultado em cache estático; confirme disponibilidade no site"
+
                 item["seat_map_url"] = item.get("seat_map_url") or build_seat_map_url(
-                    str(item.get("trip_id", "")), "recife-pe-todos", slug
+                    str(item.get("trip_id", "")), origin_slug, dest_slug
                 )
                 all_items.append(item)
         except Exception as e:
@@ -92,7 +154,7 @@ def load_all_results() -> List[Dict[str, Any]]:
     for r in all_items:
         if not r.get("has_online_gratuity") and r.get("id_jovem_100_seats", 0) == 0 and r.get("id_jovem_50_seats", 0) == 0:
             continue
-        key = (r["destination_slug"], r["date"], r["trip_id"])
+        key = (r["origin_slug"], r["destination_slug"], r["date"], r["trip_id"])
         dedup[key] = r
     return sorted(dedup.values(), key=lambda x: (x["date"], x["departure_time"], x["destination_label"]))
 
@@ -869,7 +931,88 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     .states-scroll {{
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
       gap: 8px;
+    }}
+
+    .state-pill.state-expand-btn {{
+      background: transparent;
+      border-style: dashed;
+      border-color: var(--accent);
+      color: var(--accent);
+    }}
+
+    .state-pill.state-expand-btn:hover {{
+      background: rgba(242, 135, 5, 0.12);
+      border-color: var(--accent);
+    }}
+
+    .dir-badge {{
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 50px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }}
+
+    .dir-badge.ida {{
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }}
+
+    .dir-badge.volta {{
+      background: rgba(242, 135, 5, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(242, 135, 5, 0.38);
+    }}
+
+    .validation-badge {{
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 50px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 6px;
+      white-space: nowrap;
+    }}
+
+    .validation-badge.unverified {{
+      background: rgba(245, 158, 11, 0.16);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.40);
+    }}
+
+    .route-dest-wrap {{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }}
+
+    .route-dest-btn {{
+      background: rgba(242, 135, 5, 0.12);
+      border: 1px dashed rgba(242, 135, 5, 0.45);
+      color: var(--text-main);
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s var(--ease-out);
+    }}
+
+    .route-dest-btn:hover {{
+      border-color: var(--accent);
+      background: rgba(242, 135, 5, 0.20);
     }}
 
     .state-pill {{
@@ -1329,7 +1472,16 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       line-height: 1.45;
     }}
 
-    /* FLOATING ACTION BAR */
+    /* FLOATING ACTION BAR (DESKTOP) & BOTTOM SHEET DRAWER (MOBILE) */
+    .drawer-backdrop {{
+      display: none;
+    }}
+
+    .drawer-mobile-header,
+    .drawer-ticket-details {{
+      display: none;
+    }}
+
     .wa-floating {{
       position: fixed;
       bottom: 18px;
@@ -1344,7 +1496,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       align-items: center;
       gap: 8px;
       z-index: 9000;
-      transition: transform 0.3s var(--ease-out);
+      transition: transform 0.3s var(--ease-out), opacity 0.25s var(--ease-out);
       max-width: 96vw;
       flex-wrap: wrap;
       justify-content: center;
@@ -1352,6 +1504,14 @@ def build_html(data: List[Dict[str, Any]]) -> None:
 
     .wa-floating.show {{
       transform: translateX(-50%) translateY(0);
+    }}
+
+    .wa-floating-actions {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
     }}
 
     .wa-send-btn {{
@@ -1394,7 +1554,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     @media (max-width: 768px) {{
       body {{
         padding: 4px;
-        padding-bottom: 140px;
+        padding-bottom: 110px;
       }}
       .bento-wrapper {{
         padding: 10px;
@@ -1404,6 +1564,138 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       .card {{
         padding: 16px;
         border-radius: 24px;
+      }}
+      .states-scroll,
+      .carriers-list,
+      .filter-controls {{
+        justify-content: flex-start;
+        width: 100%;
+      }}
+      .filters-bar {{
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }}
+      .filter-controls .naur-input {{
+        flex: 1 1 100%;
+        width: 100%;
+      }}
+      .drawer-backdrop {{
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.58);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        z-index: 8990;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s var(--ease-out);
+      }}
+      .drawer-backdrop.show {{
+        opacity: 1;
+        pointer-events: auto;
+      }}
+      .wa-floating {{
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 24px 24px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+        transform: translateY(105%);
+        opacity: 0;
+        pointer-events: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        max-height: 82dvh;
+        overflow-y: auto;
+        justify-content: flex-start;
+      }}
+      .wa-floating.show {{
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }}
+      .drawer-mobile-header {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }}
+      .drawer-handle {{
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 42px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--border-hover);
+      }}
+      .drawer-close-btn {{
+        background: var(--bg-pill);
+        border: 1px solid var(--border);
+        color: var(--text-main);
+        border-radius: 50px;
+        padding: 5px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }}
+      .drawer-ticket-details {{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }}
+      .drawer-detail-card {{
+        background: var(--bg-pill);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }}
+      .drawer-detail-row {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+      }}
+      .drawer-detail-label {{
+        color: var(--text-muted);
+        font-size: 11.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }}
+      .wa-floating-actions {{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+      }}
+      .wa-floating-actions .accent-btn,
+      .wa-floating-actions .wa-send-btn {{
+        grid-column: span 2;
+        justify-content: center;
+        padding: 11px 14px;
+      }}
+      .wa-floating-actions .naur-btn {{
+        justify-content: center;
+        padding: 10px 12px;
+      }}
+      .wa-floating > #selCount {{
+        display: none;
       }}
       table, thead, tbody, th, td, tr {{
         display: block;
@@ -1466,7 +1758,22 @@ def build_html(data: List[Dict[str, Any]]) -> None:
               <span class="uf-code-tag" id="routeOriginUf">PE</span>
               <span id="routeOriginCityText">Recife, PE</span>
               <span style="color:var(--accent);font-weight:700">&gt;</span>
-              <span id="routeScopeLabel">Interestadual</span>
+              <div class="route-dest-wrap" id="destPickerWrap">
+                <button type="button" class="route-dest-btn" id="routeDestBtn" aria-expanded="false" aria-controls="destPopover" title="Escolher cidade ou estado de destino">
+                  <span id="routeScopeLabel">Todos os destinos</span>
+                  <span style="font-size:10px;opacity:0.8">▼</span>
+                </button>
+                <div class="origin-popover" id="destPopover" role="dialog" aria-label="Selecionar cidade ou estado de destino">
+                  <input
+                    type="search"
+                    class="origin-search-input"
+                    id="destSearchInput"
+                    placeholder="Buscar destino (ex: Salvador, BA, SP)..."
+                    autocomplete="off"
+                  />
+                  <div class="origin-options-list" id="destOptionsList" role="listbox"></div>
+                </div>
+              </div>
             </div>
 
             <div class="origin-picker-wrap" id="originPickerWrap">
@@ -1587,6 +1894,12 @@ def build_html(data: List[Dict[str, Any]]) -> None:
             <option value="Dom">Domingo</option>
           </select>
 
+          <select class="naur-select" id="directionSelect" aria-label="Filtrar sentido da viagem">
+            <option value="all">Ida e Volta</option>
+            <option value="ida">Somente Ida</option>
+            <option value="volta">Somente Volta</option>
+          </select>
+
           <select class="naur-select" id="pageSizeSelect" aria-label="Quantidade por página" title="Quantidade de passagens exibidas por página">
             <option value="10">Exibir: 10</option>
             <option value="20" selected>Exibir: 20</option>
@@ -1675,15 +1988,24 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     </div>
   </div>
 
-  <!-- FLOATING ACTION BAR -->
-  <div class="wa-floating" id="waBar">
+  <!-- BACKDROP & FLOATING ACTION BAR / MOBILE DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  <div class="wa-floating" id="waBar" role="dialog" aria-label="Detalhes e ações da passagem selecionada">
+    <div class="drawer-mobile-header">
+      <div class="drawer-handle" aria-hidden="true"></div>
+      <span id="drawerSelCount" style="font-weight:700;font-size:14px">0 selecionadas</span>
+      <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Fechar detalhes">Fechar</button>
+    </div>
+    <div class="drawer-ticket-details" id="drawerTicketDetails"></div>
     <span id="selCount" style="font-weight:700;font-size:13px">0 selecionadas</span>
-    <button type="button" class="accent-btn" id="openSeatsBtn">Selecionar Assentos &gt;</button>
-    <button type="button" class="naur-btn" id="openSiteBtn">Ver no Site &gt;</button>
-    <button type="button" class="wa-send-btn" id="waBtn">Enviar WhatsApp &gt;</button>
-    <button type="button" class="naur-btn" id="copyBtn">Copiar</button>
-    <button type="button" class="naur-btn" id="viewSelBtn">Filtrar seleção</button>
-    <button type="button" class="naur-btn" id="clearSelBtn">Limpar</button>
+    <div class="wa-floating-actions">
+      <button type="button" class="accent-btn" id="openSeatsBtn">Selecionar Assentos &gt;</button>
+      <button type="button" class="naur-btn" id="openSiteBtn">Ver no Site &gt;</button>
+      <button type="button" class="wa-send-btn" id="waBtn">Enviar WhatsApp &gt;</button>
+      <button type="button" class="naur-btn" id="copyBtn">Copiar</button>
+      <button type="button" class="naur-btn" id="viewSelBtn">Filtrar seleção</button>
+      <button type="button" class="naur-btn" id="clearSelBtn">Limpar</button>
+    </div>
   </div>
 
   <script src="{LEAFLET_JS_URL}" integrity="{LEAFLET_JS_SRI}" crossorigin=""></script>
@@ -1730,10 +2052,14 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     let filterDest = 'all';
     let filterCompany = 'all';
     let filterWeekday = 'all';
+    let filterDirection = 'all';
     let filterType = 'all';
     let query = '';
     let currentPage = 1;
     let pageSize = 20;
+    let selectedTargetDest = null; // destino selecionado no seletor de rota
+    let statesExpanded = false;
+    let drawerDismissed = false;
 
     // Datas (Padrão automático ao abrir: hoje até hoje + 30 dias)
     function toLocalIsoDate(d) {{
@@ -2308,9 +2634,145 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       requestUserLocation(true);
     }});
 
+    const destPopover = document.getElementById('destPopover');
+    const routeDestBtn = document.getElementById('routeDestBtn');
+    const destSearchInput = document.getElementById('destSearchInput');
+
+    function closeDestPopover() {{
+      destPopover.classList.remove('open');
+      routeDestBtn.setAttribute('aria-expanded', 'false');
+    }}
+
+    function syncRouteDestLabel() {{
+      const lbl = document.getElementById('routeScopeLabel');
+      if (!lbl) return;
+      if (selectedTargetDest && selectedTargetDest.label) {{
+        lbl.textContent = selectedTargetDest.label;
+      }} else if (filterDest !== 'all') {{
+        lbl.textContent = filterDest;
+      }} else if (filterState !== 'all') {{
+        lbl.textContent = `${{STATE_NAMES[filterState] || filterState}} (${{filterState}})`;
+      }} else {{
+        lbl.textContent = 'Todos os destinos';
+      }}
+    }}
+
+    function renderDestOptions(rawFilter = '') {{
+      const listEl = document.getElementById('destOptionsList');
+      const term = rawFilter.trim().toLowerCase();
+      const items = [];
+
+      if (!term || 'todos os destinos'.includes(term)) {{
+        items.push(`
+          <button type="button" class="origin-option-item" data-dest-type="all">
+            <span><strong>Todos os destinos</strong></span>
+            <span style="color:var(--accent);font-size:11px">Geral</span>
+          </button>
+        `);
+      }}
+
+      const matchingHubs = BRAZIL_HUBS
+        .filter(h => h.slug !== currentOrigin.slug)
+        .filter(h => !term || h.city.toLowerCase().includes(term) || h.uf.toLowerCase().includes(term) || (STATE_NAMES[h.uf] || '').toLowerCase().includes(term))
+        .slice(0, 20);
+
+      matchingHubs.forEach(h => {{
+        const flagUrl = safeHttpUrl(FLAGS[h.uf] || '');
+        items.push(`
+          <button type="button" class="origin-option-item" data-dest-type="hub" data-slug="${{escHtml(h.slug)}}" data-city="${{escHtml(h.city)}}" data-uf="${{escHtml(h.uf)}}">
+            <span style="display:inline-flex;align-items:center;gap:8px">
+              <img class="flag-icon" src="${{flagUrl}}" alt="${{escHtml(h.uf)}}" />
+              <span><strong>${{escHtml(h.city)}}</strong>, ${{escHtml(h.uf)}}</span>
+            </span>
+            <span style="color:var(--text-muted);font-size:11px">${{h.capital ? 'Capital' : 'Polo'}}</span>
+          </button>
+        `);
+      }});
+
+      const matchingUfs = Object.keys(STATE_NAMES)
+        .filter(uf => uf !== currentOrigin.uf)
+        .filter(uf => !term || uf.toLowerCase().includes(term) || STATE_NAMES[uf].toLowerCase().includes(term))
+        .slice(0, 10);
+
+      matchingUfs.forEach(uf => {{
+        const flagUrl = safeHttpUrl(FLAGS[uf] || '');
+        items.push(`
+          <button type="button" class="origin-option-item" data-dest-type="state" data-uf="${{escHtml(uf)}}">
+            <span style="display:inline-flex;align-items:center;gap:8px">
+              <img class="flag-icon" src="${{flagUrl}}" alt="${{escHtml(uf)}}" />
+              <span>Todo estado: <strong>${{escHtml(STATE_NAMES[uf])}} (${{escHtml(uf)}})</strong></span>
+            </span>
+            <span style="color:var(--text-muted);font-size:11px">UF</span>
+          </button>
+        `);
+      }});
+
+      listEl.innerHTML = items.length ? items.join('') : '<div style="padding:10px;font-size:12px;color:var(--text-muted)">Nenhum destino encontrado.</div>';
+    }}
+
+    routeDestBtn.addEventListener('click', (e) => {{
+      e.stopPropagation();
+      closeOriginPopover();
+      const willOpen = !destPopover.classList.contains('open');
+      destPopover.classList.toggle('open', willOpen);
+      routeDestBtn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {{
+        renderDestOptions(destSearchInput.value);
+        setTimeout(() => destSearchInput.focus(), 30);
+      }}
+    }});
+
+    destSearchInput.addEventListener('input', (e) => {{
+      renderDestOptions(e.target.value);
+    }});
+
+    document.getElementById('destOptionsList').addEventListener('click', async (e) => {{
+      const btn = e.target.closest('.origin-option-item');
+      if (!btn) return;
+      const dType = btn.dataset.destType;
+      closeDestPopover();
+      currentPage = 1;
+
+      if (dType === 'all') {{
+        selectedTargetDest = null;
+        filterState = 'all';
+        filterDest = 'all';
+      }} else if (dType === 'state') {{
+        const uf = btn.dataset.uf;
+        selectedTargetDest = {{ type: 'state', uf, label: `${{STATE_NAMES[uf] || uf}} (${{uf}})` }};
+        filterState = uf;
+        filterDest = 'all';
+      }} else if (dType === 'hub') {{
+        const slug = btn.dataset.slug;
+        const city = btn.dataset.city;
+        const uf = btn.dataset.uf;
+        const hub = BRAZIL_HUBS.find(h => h.slug === slug) || {{ slug, city, uf, capital: false }};
+        selectedTargetDest = {{ type: 'hub', uf, label: `${{city}}, ${{uf}}`, hub }};
+        filterState = uf;
+        filterDest = `${{city}}, ${{uf}}`;
+      }}
+
+      syncRouteDestLabel();
+      refreshDynamicFilterControls();
+      document.getElementById('activeStateLabel').textContent =
+        filterState === 'all' ? `${{currentOrigin.uf}} > Todos os Estados` : `${{currentOrigin.uf}} <> ${{filterState}}`;
+      selectedTargetDest = filterState === 'all' ? null : {{ type: 'state', uf: filterState, label: `${{STATE_NAMES[filterState] || filterState}} (${{filterState}})` }};
+      syncRouteDestLabel();
+      render();
+
+      const hasMatches = getFilteredRows().length > 0;
+      if (dType !== 'all' && !hasMatches) {{
+        await executeTicketSearch();
+      }}
+    }});
+
     document.addEventListener('click', (e) => {{
       if (!document.getElementById('originPickerWrap').contains(e.target)) {{
         closeOriginPopover();
+      }}
+      const dWrap = document.getElementById('destPickerWrap');
+      if (dWrap && !dWrap.contains(e.target)) {{
+        closeDestPopover();
       }}
     }});
 
@@ -2613,29 +3075,76 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       return `${{WEB_BASE_URL}}/viagem?${{params.toString()}}`;
     }}
 
-    async function scanRouteDateLive(originSlug, destHub, dateIso, signal) {{
-      const cacheKey = `${{originSlug}}__${{destHub.slug}}__${{dateIso}}`;
+    function getTripDirection(r) {{
+      if (r.direction === 'volta') return 'volta';
+      if (r.destination_slug === currentOrigin.slug && r.origin_slug && r.origin_slug !== currentOrigin.slug) {{
+        return 'volta';
+      }}
+      return 'ida';
+    }}
+
+    function getTripPartner(r) {{
+      if (getTripDirection(r) === 'volta') {{
+        const uf = r.origin_uf || 'BR';
+        return {{
+          label: r.origin_label || r.destination_label || uf,
+          uf,
+          state_name: r.origin_state_name || STATE_NAMES[uf] || uf,
+          flag_url: r.origin_flag_url || FLAGS[uf] || ''
+        }};
+      }}
+      const uf = r.uf || 'BR';
+      return {{
+        label: r.destination_label || uf,
+        uf,
+        state_name: r.state_name || STATE_NAMES[uf] || uf,
+        flag_url: r.flag_url || FLAGS[uf] || ''
+      }};
+    }}
+
+    function formatSeatsLabel(count) {{
+      const n = Number(count) || 0;
+      return `${{n}}V`;
+    }}
+
+    function formatOfferBadgeText(seats, price, isFree) {{
+      const n = Number(seats) || 0;
+      return `${{n}}V • ${{fmtMoney(price)}}`;
+    }}
+
+    function formatOfferTitle(seats, price, isFree) {{
+      const n = Number(seats) || 0;
+      const voucherWord = n === 1 ? 'Voucher' : 'Vouchers';
+      return isFree
+        ? `${{n}} ${{voucherWord}} ID Jovem 100% Grátis (${{fmtMoney(price)}} cada)`
+        : `${{n}} ${{voucherWord}} ID Jovem 50% (${{fmtMoney(price)}} cada)`;
+    }}
+
+    async function scanRouteDateLive(fromHub, toHub, dateIso, signal, direction = 'ida') {{
+      const originSlug = typeof fromHub === 'string' ? fromHub : fromHub.slug;
+      const destSlug = typeof toHub === 'string' ? toHub : toHub.slug;
+      const cacheKey = `${{originSlug}}__${{destSlug}}__${{dateIso}}`;
       if (browserRouteCache.has(cacheKey)) {{
-        return browserRouteCache.get(cacheKey);
+        return browserRouteCache.get(cacheKey).map(item => ({{ ...item, direction }}));
       }}
 
       // Caminho 1: servidor local híbrido (server.py) se estiver rodando
       if (localApiAvailable) {{
-        const qs = new URLSearchParams({{ origin: originSlug, destination: destHub.slug, date: dateIso }});
+        const qs = new URLSearchParams({{ origin: originSlug, destination: destSlug, date: dateIso }});
         const res = await fetch(`./api/search?${{qs.toString()}}`, {{ signal }});
         if (res.status === 429) {{
           throw new Error('Muitas requisições seguidas no servidor local. Aguarde alguns segundos.');
         }}
         if (res.ok) {{
           const data = await res.json();
-          const trips = Array.isArray(data.trips) ? data.trips : [];
+          const trips = (Array.isArray(data.trips) ? data.trips : []).map(item => ({{ ...item, direction }}));
           browserRouteCache.set(cacheKey, trips);
           return trips;
         }}
       }}
 
       // Caminho 2: BFF ClickBus direto pelo navegador (compatível com GitHub Pages)
-      const relV6 = `/web/api/v6/trips?from=${{encodeURIComponent(originSlug)}}&to=${{encodeURIComponent(destHub.slug)}}&departureDate=${{encodeURIComponent(dateIso)}}&clientId=2`;
+      const relV6 = `/web/api/v6/trips?from=${{encodeURIComponent(originSlug)}}&to=${{encodeURIComponent(destSlug)}}&departureDate=${{encodeURIComponent(dateIso)}}&clientId=2`;
       const v6 = await bffGetJsonBrowser(relV6, signal);
       const rawTrips = Array.isArray(v6?.trips) ? v6.trips : [];
 
@@ -2644,12 +3153,23 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         if (!p0) return false;
         const cls = String(p0?.serviceClass?.name || '').toLowerCase();
         const opts = t?.options || {{}};
-        return cls.includes('convencional') && opts.hasGratuityCheckout !== false;
+        return cls.includes('convencional') && opts.isGratuityTrip !== false && opts.hasGratuityCheckout !== false;
       }});
 
       const [yy, mm, dd] = dateIso.split('-').map(Number);
       const weekday = WEEKDAYS_PT[new Date(yy, mm - 1, dd).getDay()];
       const found = [];
+
+      const origUf = fromHub.uf || currentOrigin.uf;
+      const origCity = fromHub.city || currentOrigin.city;
+      const destUf = toHub.uf || currentOrigin.uf;
+      const destCity = toHub.city || currentOrigin.city;
+
+      const isTierEnabled = (tier) => {{
+        if (!tier) return false;
+        if (tier.isAvailable === false || tier.available === false || tier.enabled === false) return false;
+        return true;
+      }};
 
       for (const t of candidates) {{
         if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
@@ -2658,18 +3178,34 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         if (!tripId) continue;
 
         const detail = await bffGetJsonBrowser(`/web/api/v5/trips/${{encodeURIComponent(tripId)}}?clientId=2&discount=true`, signal);
-        if (!detail) continue;
+        if (!detail || detail.isSoldOut === true) continue;
 
         const discounts = detail.discounts || {{}};
         const y100 = discounts.youngIdFullPrice || {{}};
         const y50 = discounts.youngIdPartialPrice || {{}};
-        const s100 = Number(y100.availableSeats ?? y100.amount ?? 0);
-        const s50 = Number(y50.availableSeats ?? y50.amount ?? 0);
-        if (s100 <= 0 && s50 <= 0) continue;
+        const rawS100 = isTierEnabled(y100) ? Number(y100.availableSeats ?? y100.amount ?? 0) : 0;
+        const rawS50 = isTierEnabled(y50) ? Number(y50.availableSeats ?? y50.amount ?? 0) : 0;
 
         const regPrice = Number(t.price ?? p0.price ?? 0);
         const p100 = y100.price !== undefined && y100.price !== null ? Number(y100.price) : 0;
-        const p50 = y50.price !== undefined && y50.price !== null ? Number(y50.price) : Math.round((regPrice / 2) * 100) / 100;
+        let p50 = y50.price !== undefined && y50.price !== null ? Number(y50.price) : Math.round((regPrice / 2) * 100) / 100;
+
+        let s100 = rawS100;
+        let s50 = rawS50;
+        let validationStatus = 'verified';
+        let validationNote = 'Verificado na API ClickBus';
+
+        if (s100 > 0 && regPrice > 0 && p100 >= regPrice * 0.25) {{
+          if (s50 <= 0 && p100 <= regPrice * 0.65) {{
+            s50 = s100;
+            p50 = p100;
+          }}
+          s100 = 0;
+          validationStatus = 'unverified';
+          validationNote = 'Percentual 100% divergente do valor; exibido apenas como 50% / não verificado';
+        }}
+
+        if (s100 <= 0 && s50 <= 0) continue;
 
         found.push({{
           date: dateIso,
@@ -2687,15 +3223,22 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           id_jovem_50_seats: s50,
           id_jovem_50_price: p50,
           has_online_gratuity: true,
+          validation_status: validationStatus,
+          validation_note: validationNote,
           trip_id: tripId,
           origin_slug: originSlug,
-          destination_slug: destHub.slug,
-          destination_label: `${{destHub.city}}, ${{destHub.uf}}`,
-          uf: destHub.uf,
-          state_name: STATE_NAMES[destHub.uf] || destHub.uf,
-          flag_url: FLAGS[destHub.uf] || '',
-          seat_map_url: buildClientSeatMapUrl(tripId, originSlug, destHub.slug),
-          search_url: `${{WEB_BASE_URL}}/onibus/${{encodeURIComponent(originSlug)}}/${{encodeURIComponent(destHub.slug)}}?departureDate=${{encodeURIComponent(dateIso)}}&gratuity=true`
+          origin_label: `${{origCity}}, ${{origUf}}`,
+          origin_uf: origUf,
+          origin_state_name: STATE_NAMES[origUf] || origUf,
+          origin_flag_url: FLAGS[origUf] || '',
+          destination_slug: destSlug,
+          destination_label: `${{destCity}}, ${{destUf}}`,
+          uf: destUf,
+          state_name: STATE_NAMES[destUf] || destUf,
+          flag_url: FLAGS[destUf] || '',
+          direction,
+          seat_map_url: buildClientSeatMapUrl(tripId, originSlug, destSlug),
+          search_url: `${{WEB_BASE_URL}}/onibus/${{encodeURIComponent(originSlug)}}/${{encodeURIComponent(destSlug)}}?departureDate=${{encodeURIComponent(dateIso)}}&gratuity=true`
         }});
       }}
 
@@ -2704,6 +3247,9 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     }}
 
     function pickLiveDestinationsForOrigin(originObj) {{
+      if (selectedTargetDest && selectedTargetDest.type === 'hub' && selectedTargetDest.hub && selectedTargetDest.hub.slug !== originObj.slug) {{
+        return [selectedTargetDest.hub];
+      }}
       let candidates = BRAZIL_HUBS.filter(h => h.slug !== originObj.slug && h.uf !== originObj.uf);
       if (filterState !== 'all') {{
         const stateFiltered = candidates.filter(h => h.uf === filterState);
@@ -2806,7 +3352,12 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       const capitalsFirst = destinations.slice().sort((a, b) => Number(Boolean(b.capital)) - Number(Boolean(a.capital)));
       for (const d of dates) {{
         for (const dest of capitalsFirst) {{
-          tasks.push({{ date: d, dest }});
+          if (filterDirection !== 'volta') {{
+            tasks.push({{ date: d, from: originObj, to: dest, direction: 'ida' }});
+          }}
+          if (filterDirection !== 'ida') {{
+            tasks.push({{ date: d, from: dest, to: originObj, direction: 'volta' }});
+          }}
         }}
       }}
 
@@ -2844,7 +3395,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           const idx = cursor++;
           const task = tasks[idx];
           try {{
-            const found = await scanRouteDateLive(originObj.slug, task.dest, task.date, abortCtrl.signal);
+            const found = await scanRouteDateLive(task.from, task.to, task.date, abortCtrl.signal, task.direction);
             if (abortCtrl.signal.aborted) return;
             completed += 1;
             if (found.length > 0) {{
@@ -2914,12 +3465,19 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       const bar = document.getElementById('stateFlagsBar');
       const allDestUfs = Object.keys(STATE_NAMES).filter(uf => uf !== currentOrigin.uf);
       allDestUfs.sort((a, b) => {{
-        const hasA = DATA.some(d => d.uf === a) ? 0 : 1;
-        const hasB = DATA.some(d => d.uf === b) ? 0 : 1;
+        const hasA = DATA.some(d => getTripPartner(d).uf === a) ? 0 : 1;
+        const hasB = DATA.some(d => getTripPartner(d).uf === b) ? 0 : 1;
         if (hasA !== hasB) return hasA - hasB;
         return (STATE_NAMES[a] || a).localeCompare(STATE_NAMES[b] || b, 'pt-BR');
       }});
       const originFlag = safeHttpUrl(FLAGS[currentOrigin.uf] || FLAGS['PE']);
+
+      const maxInitial = window.innerWidth <= 768 ? 6 : 10;
+      let visibleUfs = statesExpanded ? allDestUfs : allDestUfs.slice(0, maxInitial);
+      if (!statesExpanded && filterState !== 'all' && !visibleUfs.includes(filterState) && allDestUfs.includes(filterState)) {{
+        visibleUfs = visibleUfs.slice(0, Math.max(1, maxInitial - 1)).concat(filterState);
+      }}
+      const hiddenCount = Math.max(0, allDestUfs.length - visibleUfs.length);
 
       let html = `
         <button type="button" class="state-pill ${{filterState === 'all' ? 'active' : ''}}" data-uf="all">
@@ -2929,8 +3487,8 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         </button>
       `;
 
-      allDestUfs.forEach(uf => {{
-        const items = DATA.filter(d => d.uf === uf);
+      visibleUfs.forEach(uf => {{
+        const items = DATA.filter(d => getTripPartner(d).uf === uf);
         const stateName = STATE_NAMES[uf] || items[0]?.state_name || uf;
         const c100 = items.filter(d => d.id_jovem_100_seats > 0).length;
         const flag = safeHttpUrl(FLAGS[uf] || originFlag);
@@ -2947,10 +3505,25 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           </button>
         `;
       }});
+
+      if (allDestUfs.length > maxInitial) {{
+        html += `
+          <button type="button" class="state-pill state-expand-btn" id="toggleStatesExpandBtn" data-expand-states="true" aria-expanded="${{statesExpanded ? 'true' : 'false'}}">
+            <span>${{statesExpanded ? 'Ver menos' : `Ver mais (+${{hiddenCount}})`}}</span>
+            <span class="chevron">${{statesExpanded ? '▲' : '▼'}}</span>
+          </button>
+        `;
+      }}
       bar.innerHTML = html;
     }}
 
     document.getElementById('stateFlagsBar').addEventListener('click', async (e) => {{
+      const expandBtn = e.target.closest('[data-expand-states]');
+      if (expandBtn) {{
+        statesExpanded = !statesExpanded;
+        renderStateFlags();
+        return;
+      }}
       const pill = e.target.closest('.state-pill[data-uf]');
       if (!pill) return;
       filterState = pill.dataset.uf;
@@ -2959,11 +3532,13 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       populateDestSelect();
       renderStateFlags();
       document.getElementById('activeStateLabel').textContent =
-        filterState === 'all' ? `${{currentOrigin.uf}} > Todos os Estados` : `${{currentOrigin.uf}} > ${{filterState}}`;
+        filterState === 'all' ? `${{currentOrigin.uf}} > Todos os Estados` : `${{currentOrigin.uf}} <> ${{filterState}}`;
+      selectedTargetDest = filterState === 'all' ? null : {{ type: 'state', uf: filterState, label: `${{STATE_NAMES[filterState] || filterState}} (${{filterState}})` }};
+      syncRouteDestLabel();
       render();
 
       // Se o estado clicado ainda não possui viagens carregadas em memória, faz busca ao vivo direcionada
-      if (filterState !== 'all' && !DATA.some(d => d.uf === filterState)) {{
+      if (filterState !== 'all' && !DATA.some(d => getTripPartner(d).uf === filterState)) {{
         if (activeScanAbort) {{
           activeScanAbort.abort();
           activeScanAbort = null;
@@ -3021,8 +3596,8 @@ def build_html(data: List[Dict[str, Any]]) -> None:
 
     function populateDestSelect() {{
       const sel = document.getElementById('destSelect');
-      const subset = filterState === 'all' ? DATA : DATA.filter(d => d.uf === filterState);
-      const dests = Array.from(new Set(subset.map(d => d.destination_label))).filter(Boolean).sort();
+      const subset = filterState === 'all' ? DATA : DATA.filter(d => getTripPartner(d).uf === filterState);
+      const dests = Array.from(new Set(subset.map(d => getTripPartner(d).label))).filter(Boolean).sort();
       sel.innerHTML = '';
 
       const allOpt = document.createElement('option');
@@ -3031,8 +3606,9 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       sel.appendChild(allOpt);
 
       dests.forEach(d => {{
-        const c100 = subset.filter(x => x.destination_label === d && x.id_jovem_100_seats > 0).length;
-        const total = subset.filter(x => x.destination_label === d).length;
+        const matches = subset.filter(x => getTripPartner(x).label === d);
+        const c100 = matches.filter(x => x.id_jovem_100_seats > 0).length;
+        const total = matches.length;
         const opt = document.createElement('option');
         opt.value = d;
         opt.textContent = c100 > 0 ? `${{d}} (${{c100}} grátis / ${{total}})` : `${{d}} (${{total}})`;
@@ -3055,11 +3631,20 @@ def build_html(data: List[Dict[str, Any]]) -> None:
 
     document.getElementById('destSelect').addEventListener('change', e => {{
       filterDest = e.target.value;
+      selectedTargetDest = filterDest === 'all'
+        ? (filterState !== 'all' ? {{ type: 'state', uf: filterState, label: `${{STATE_NAMES[filterState] || filterState}} (${{filterState}})` }} : null)
+        : {{ type: 'hub', uf: filterState, label: filterDest }};
+      syncRouteDestLabel();
       currentPage = 1;
       render();
     }});
     document.getElementById('weekdaySelect').addEventListener('change', e => {{
       filterWeekday = e.target.value;
+      currentPage = 1;
+      render();
+    }});
+    document.getElementById('directionSelect').addEventListener('change', e => {{
+      filterDirection = e.target.value;
       currentPage = 1;
       render();
     }});
@@ -3087,13 +3672,17 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     document.getElementById('resetBtn').addEventListener('click', async () => {{
       filterState = 'all';
       filterDest = 'all';
+      selectedTargetDest = null;
+      syncRouteDestLabel();
       filterCompany = 'all';
       filterWeekday = 'all';
+      filterDirection = 'all';
       filterType = 'all';
       query = '';
       pageSize = 20;
       currentPage = 1;
       document.getElementById('weekdaySelect').value = 'all';
+      document.getElementById('directionSelect').value = 'all';
       document.getElementById('pageSizeSelect').value = '20';
       document.getElementById('searchBox').value = '';
       document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
@@ -3118,8 +3707,11 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     function getFilteredRows() {{
       return DATA.filter(r => {{
         const id = getTripKey(r);
-        if (filterState !== 'all' && r.uf !== filterState) return false;
-        if (filterDest !== 'all' && r.destination_label !== filterDest) return false;
+        const dir = getTripDirection(r);
+        const partner = getTripPartner(r);
+        if (filterDirection !== 'all' && dir !== filterDirection) return false;
+        if (filterState !== 'all' && partner.uf !== filterState) return false;
+        if (filterDest !== 'all' && partner.label !== filterDest) return false;
         if (filterCompany !== 'all' && r.company !== filterCompany) return false;
         if (filterWeekday !== 'all' && r.weekday !== filterWeekday) return false;
         if (appliedStart && r.date < appliedStart) return false;
@@ -3129,7 +3721,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         if (filterType === 'cheap' && (r.id_jovem_100_seats <= 0 && r.id_jovem_50_price > 90)) return false;
         if (filterType === 'selected' && !selected.has(id)) return false;
         if (query) {{
-          const hay = `${{fmtDate(r.date)}} ${{r.weekday}} ${{r.destination_label}} ${{r.state_name}} ${{r.company}} ${{r.departure_terminal}} ${{r.departure_time}}`.toLowerCase();
+          const hay = `${{fmtDate(r.date)}} ${{r.weekday}} ${{dir}} ${{r.origin_label || ''}} ${{r.destination_label}} ${{partner.state_name}} ${{r.company}} ${{r.departure_terminal}} ${{r.departure_time}}`.toLowerCase();
           if (!hay.includes(query)) return false;
         }}
         return true;
@@ -3137,8 +3729,12 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     }}
 
     function toggleRowSelection(id) {{
-      if (selected.has(id)) selected.delete(id);
-      else selected.add(id);
+      if (selected.has(id)) {{
+        selected.delete(id);
+      }} else {{
+        selected.add(id);
+        drawerDismissed = false;
+      }}
       saveSelected();
       render();
     }}
@@ -3215,12 +3811,14 @@ def build_html(data: List[Dict[str, Any]]) -> None:
 
     function buildWaText() {{
       const items = getSelectedTrips();
-      const lines = [`*LISTA ID JOVEM (Saindo de ${{currentOrigin.city}} - ${{currentOrigin.uf}})*`, ''];
+      const lines = [`*LISTA ID JOVEM (${{currentOrigin.city}} - ${{currentOrigin.uf}})*`, ''];
       items.forEach(r => {{
+        const dir = getTripDirection(r) === 'volta' ? 'Volta' : 'Ida';
+        const origLbl = r.origin_label || `${{currentOrigin.city}}, ${{currentOrigin.uf}}`;
         const status = r.id_jovem_100_seats > 0
-          ? `*100% GRATIS (${{r.id_jovem_100_seats}}v • ${{fmtMoney(r.id_jovem_100_price)}})*`
-          : `*50% Desconto (${{r.id_jovem_50_seats}}v • ${{fmtMoney(r.id_jovem_50_price)}})*`;
-        lines.push(`• *${{fmtDate(r.date)}} (${{r.weekday}}) ${{r.departure_time}}* — ${{currentOrigin.uf}} > *${{r.destination_label}}*`);
+          ? `*100% GRÁTIS (${{formatOfferBadgeText(r.id_jovem_100_seats, r.id_jovem_100_price, true)}})*`
+          : `*50% Desconto (${{formatOfferBadgeText(r.id_jovem_50_seats, r.id_jovem_50_price, false)}})*`;
+        lines.push(`• *[${{dir}}] ${{fmtDate(r.date)}} (${{r.weekday}}) ${{r.departure_time}}* — ${{origLbl}} > *${{r.destination_label}}*`);
         lines.push(`  ${{r.company}} | ${{status}}`);
         lines.push(`  Assentos direto: ${{r.seat_map_url}}`);
         lines.push(`  Ver no site: ${{r.search_url}}`);
@@ -3401,19 +3999,30 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         tbody.innerHTML = pageRows.map(r => {{
           const id = getTripKey(r);
           const isSel = selected.has(id);
+          const dir = getTripDirection(r);
+          const dirLabel = dir === 'volta' ? 'Volta' : 'Ida';
           const b100 = r.id_jovem_100_seats > 0
-            ? `<span class="badge badge-100">${{Number(r.id_jovem_100_seats)}}v • ${{escHtml(fmtMoney(r.id_jovem_100_price))}}</span>`
+            ? `<span class="badge badge-100" title="${{escHtml(formatOfferTitle(r.id_jovem_100_seats, r.id_jovem_100_price, true))}}">${{escHtml(formatOfferBadgeText(r.id_jovem_100_seats, r.id_jovem_100_price, true))}}</span>`
             : `<span class="badge-empty">Esgotado</span>`;
           const b50 = r.id_jovem_50_seats > 0
-            ? `<span class="badge badge-50">${{Number(r.id_jovem_50_seats)}}v • ${{escHtml(fmtMoney(r.id_jovem_50_price))}}</span>`
+            ? `<span class="badge badge-50" title="${{escHtml(formatOfferTitle(r.id_jovem_50_seats, r.id_jovem_50_price, false))}}">${{escHtml(formatOfferBadgeText(r.id_jovem_50_seats, r.id_jovem_50_price, false))}}</span>`
             : `<span class="badge-empty">Esgotado</span>`;
+
+          const origUf = r.origin_uf || currentOrigin.uf;
+          const origState = r.origin_state_name || currentOrigin.state;
+          const origLbl = r.origin_label || `${{currentOrigin.city}}, ${{currentOrigin.uf}}`;
+          const rowOrigFlag = safeHttpUrl(r.origin_flag_url || FLAGS[origUf] || originFlag);
+          const destFlag = safeHttpUrl(r.flag_url || FLAGS[r.uf] || originFlag);
+          const isUnverified = r.validation_status !== 'verified';
+          const verifBadge = isUnverified
+            ? `<span class="validation-badge unverified" title="${{escHtml(r.validation_note || 'Confirme o percentual real no site antes de emitir')}}">Não verificado</span>`
+            : '';
 
           const rawTerm = String(r.departure_terminal || '');
           const shortTerm = rawTerm.includes('Aeroporto')
             ? 'Aeroporto'
-            : (currentOrigin.uf === 'PE' ? 'TIP Rodoviária' : (rawTerm ? rawTerm.slice(0, 22) : 'Rodoviária'));
+            : (origUf === 'PE' ? 'TIP Rodoviária' : (rawTerm ? rawTerm.slice(0, 22) : 'Rodoviária'));
 
-          const destFlag = safeHttpUrl(r.flag_url || FLAGS[r.uf] || originFlag);
           const seatUrl = safeHttpUrl(r.seat_map_url);
           const siteUrl = safeHttpUrl(r.search_url);
 
@@ -3432,15 +4041,16 @@ def build_html(data: List[Dict[str, Any]]) -> None:
               </td>
               <td data-label="Rota">
                 <div class="route-cell">
-                  <img class="flag-icon" src="${{originFlag}}" alt="${{escHtml(currentOrigin.uf)}}" title="${{escHtml(currentOrigin.state)}}" />
+                  <span class="dir-badge ${{dir}}">${{dirLabel}}</span>
+                  <img class="flag-icon" src="${{rowOrigFlag}}" alt="${{escHtml(origUf)}}" title="${{escHtml(origState)}}" />
                   <span class="route-arrow">&gt;</span>
                   <img class="flag-icon" src="${{destFlag}}" alt="${{escHtml(r.uf)}}" title="${{escHtml(r.state_name)}}" />
-                  <span>${{escHtml(r.destination_label)}}</span>
+                  <span>${{escHtml(dir === 'volta' ? `${{origLbl}} > ${{r.destination_label}}` : r.destination_label)}}</span>
                 </div>
               </td>
               <td data-label="Transportadora">
                 <strong>${{escHtml(r.company)}}</strong>
-                <span style="color:var(--text-muted);font-size:12px">• ${{escHtml(shortTerm)}}</span>
+                <span style="color:var(--text-muted);font-size:12px">• ${{escHtml(shortTerm)}}</span>${{verifBadge}}
               </td>
               <td data-label="ID Jovem 100%">${{b100}}</td>
               <td data-label="ID Jovem 50%">${{b50}}</td>
@@ -3458,19 +4068,88 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       }}
 
       const bar = document.getElementById('waBar');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const detailsBox = document.getElementById('drawerTicketDetails');
       const selTrips = getSelectedTrips();
-      if (selTrips.length > 0) {{
+      const isMobile = window.innerWidth <= 768;
+
+      if (selTrips.length > 0 && !(isMobile && drawerDismissed)) {{
         bar.classList.add('show');
+        backdrop.classList.add('show');
         const lastTrip = selTrips[selTrips.length - 1];
-        document.getElementById('selCount').textContent = `${{selTrips.length}} selecionada(s)`;
+        const countLabel = `${{selTrips.length}} ${{selTrips.length === 1 ? 'selecionada' : 'selecionadas'}}`;
+        document.getElementById('selCount').textContent = countLabel;
+        document.getElementById('drawerSelCount').textContent = countLabel;
         document.getElementById('openSeatsBtn').textContent =
           selTrips.length === 1
             ? `Selecionar Assentos (${{fmtDate(lastTrip.date)}} ${{lastTrip.departure_time}}) >`
             : `Selecionar Assentos (${{fmtDate(lastTrip.date)}}) >`;
+
+        const dir = getTripDirection(lastTrip);
+        const dirLabel = dir === 'volta' ? 'Volta' : 'Ida';
+        const origLbl = lastTrip.origin_label || `${{currentOrigin.city}}, ${{currentOrigin.uf}}`;
+        const b100Detail = lastTrip.id_jovem_100_seats > 0
+          ? `<span class="badge badge-100" title="${{escHtml(formatOfferTitle(lastTrip.id_jovem_100_seats, lastTrip.id_jovem_100_price, true))}}">${{escHtml(formatOfferBadgeText(lastTrip.id_jovem_100_seats, lastTrip.id_jovem_100_price, true))}}</span>`
+          : '<span class="badge-empty">Esgotado</span>';
+        const b50Detail = lastTrip.id_jovem_50_seats > 0
+          ? `<span class="badge badge-50" title="${{escHtml(formatOfferTitle(lastTrip.id_jovem_50_seats, lastTrip.id_jovem_50_price, false))}}">${{escHtml(formatOfferBadgeText(lastTrip.id_jovem_50_seats, lastTrip.id_jovem_50_price, false))}}</span>`
+          : '<span class="badge-empty">Esgotado</span>';
+        const drawerVerif = lastTrip.validation_status !== 'verified'
+          ? `<div class="drawer-detail-row"><span class="drawer-detail-label">Validação</span><span class="validation-badge unverified">Não verificado • confirme no site</span></div>`
+          : '';
+
+        detailsBox.innerHTML = `
+          <div class="drawer-detail-card">
+            <div class="drawer-detail-row">
+              <span class="dir-badge ${{dir}}">${{dirLabel}}</span>
+              <strong>${{escHtml(origLbl)}} &gt; ${{escHtml(lastTrip.destination_label)}}</strong>
+            </div>
+            <div class="drawer-detail-row">
+              <span class="drawer-detail-label">Data e Horário</span>
+              <span><strong>${{escHtml(fmtDate(lastTrip.date))}} (${{escHtml(lastTrip.weekday)}})</strong> • ${{escHtml(lastTrip.departure_time)}}${{lastTrip.duration ? ' (' + escHtml(lastTrip.duration) + ')' : ''}}</span>
+            </div>
+            <div class="drawer-detail-row">
+              <span class="drawer-detail-label">Viação</span>
+              <span>${{escHtml(lastTrip.company)}}${{lastTrip.departure_terminal ? ' • ' + escHtml(lastTrip.departure_terminal) : ''}}</span>
+            </div>
+            <div class="drawer-detail-row">
+              <span class="drawer-detail-label">ID Jovem 100%</span>
+              <span>${{b100Detail}}</span>
+            </div>
+            <div class="drawer-detail-row">
+              <span class="drawer-detail-label">ID Jovem 50%</span>
+              <span>${{b50Detail}}</span>
+            </div>
+            ${{drawerVerif}}
+          </div>
+        `;
       }} else {{
         bar.classList.remove('show');
+        backdrop.classList.remove('show');
+        detailsBox.innerHTML = '';
       }}
     }}
+
+    function closeMobileDrawer() {{
+      drawerDismissed = true;
+      document.getElementById('waBar').classList.remove('show');
+      document.getElementById('drawerBackdrop').classList.remove('show');
+    }}
+
+    document.getElementById('drawerBackdrop').addEventListener('click', closeMobileDrawer);
+    document.getElementById('drawerCloseBtn').addEventListener('click', closeMobileDrawer);
+    document.addEventListener('keydown', (e) => {{
+      if (e.key === 'Escape' && document.getElementById('waBar').classList.contains('show')) {{
+        closeMobileDrawer();
+      }}
+    }});
+    window.addEventListener('resize', () => {{
+      renderStateFlags();
+      if (window.innerWidth > 768) {{
+        drawerDismissed = false;
+      }}
+      render();
+    }});
 
     // INICIALIZAÇÃO AUTOMÁTICA (30 DIAS + MAPA + DETECÇÃO HÍBRIDA + GEOLOCALIZAÇÃO)
     async function detectLocalApi() {{

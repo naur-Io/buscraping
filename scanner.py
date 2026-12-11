@@ -149,20 +149,29 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
     if not trip_id or len(trip_id) > 128 or not all(c in TRIP_ID_RE_CHARS for c in trip_id):
         return None
 
-    # Se hasGratuityCheckout for False (ex: Itapemirim na ClickBus), nem precisa gastar request se não quiser,
-    # mas consultamos v5 para confirmar o objeto `discounts`
+    if options.get("isGratuityTrip") is False or options.get("hasGratuityCheckout") is False:
+        return None
+
+    # Consulta v5 para confirmar o objeto `discounts` e a disponibilidade real
     q_trip_id = urllib.parse.quote(trip_id, safe="")
     rel_path = f"/web/api/v5/trips/{q_trip_id}?clientId=2&discount=true"
     detail = bff_get_json(rel_path)
-    if not detail:
+    if not detail or detail.get("isSoldOut") is True:
         return None
 
     discounts = detail.get("discounts") or {}
     y100 = discounts.get("youngIdFullPrice") or {}
     y50 = discounts.get("youngIdPartialPrice") or {}
 
-    s100 = int(y100.get("availableSeats") or y100.get("amount") or 0)
-    s50 = int(y50.get("availableSeats") or y50.get("amount") or 0)
+    def _is_tier_enabled(tier: Dict[str, Any]) -> bool:
+        if not tier:
+            return False
+        if tier.get("isAvailable") is False or tier.get("available") is False or tier.get("enabled") is False:
+            return False
+        return True
+
+    raw_s100 = int(y100.get("availableSeats") or y100.get("amount") or 0) if _is_tier_enabled(y100) else 0
+    raw_s50 = int(y50.get("availableSeats") or y50.get("amount") or 0) if _is_tier_enabled(y50) else 0
 
     company_name = (p0.get("travelCompany") or {}).get("name", "Desconhecida")
     dep_time = (p0.get("departure") or {}).get("time", "")[:5]
@@ -174,6 +183,24 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
 
     p100 = float(y100.get("price")) if y100.get("price") is not None else 0.0
     p50 = float(y50.get("price")) if y50.get("price") is not None else round(regular_price / 2, 2)
+
+    # Validação cruzada de percentual real: 100% ID Jovem não pode custar ~50% da tarifa cheia
+    s100 = raw_s100
+    s50 = raw_s50
+    validation_status = "verified"
+    validation_note = "Verificado na API ClickBus"
+
+    if s100 > 0 and regular_price > 0 and p100 >= regular_price * 0.25:
+        # O preço retornado para 100% é incompatível com isenção integral (provável 50% na prática)
+        if s50 == 0 and p100 <= regular_price * 0.65:
+            s50 = s100
+            p50 = p100
+        s100 = 0
+        validation_status = "unverified"
+        validation_note = "Percentual 100% divergente do valor cobrado; exibido apenas como 50% / não verificado"
+
+    if s100 <= 0 and s50 <= 0:
+        return None
 
     search_url = f"{WEB_BASE_URL}/onibus/{origin}/{destination}?departureDate={date_str}&gratuity=true"
 
@@ -193,6 +220,9 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
         "id_jovem_50_seats": s50,
         "id_jovem_50_price": p50,
         "has_online_gratuity": bool(y100 or y50),
+        "validation_status": validation_status,
+        "validation_note": validation_note,
+        "verified_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "trip_id": trip_id,
         "search_url": search_url,
     }

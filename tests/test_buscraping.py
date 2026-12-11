@@ -350,6 +350,71 @@ class TestHybridServerSecurityAndResilience(unittest.TestCase):
             self.assertIn("Circuito temporariamente aberto", str(ctx.exception))
             not_called_scan.assert_not_called()
 
+    def test_daily_5am_schedule_and_roundtrip_enrichment(self):
+        workflow_path = os.path.join(server.BASE_DIR, ".github", "workflows", "update-passagens.yml")
+        with open(workflow_path, encoding="utf-8") as f:
+            wf_text = f.read()
+        self.assertIn('cron: "0 8 * * *"', wf_text)
+
+        before_5am = dt.datetime(2026, 12, 11, 4, 30, 0)
+        self.assertEqual(server._seconds_until_next_hour(5, before_5am), 1800.0)
+        after_5am = dt.datetime(2026, 12, 11, 6, 0, 0)
+        self.assertEqual(server._seconds_until_next_hour(5, after_5am), 23 * 3600.0)
+
+        enriched = server.enrich_trip_items(
+            [{
+                "trip_id": "TRIP-RT-1",
+                "has_online_gratuity": True,
+                "id_jovem_100_seats": 2,
+                "id_jovem_50_seats": 1,
+            }],
+            origin="salvador-ba",
+            destination="recife-pe-todos",
+        )
+        self.assertEqual(len(enriched), 1)
+        self.assertEqual(enriched[0]["origin_uf"], "BA")
+        self.assertEqual(enriched[0]["uf"], "PE")
+        self.assertEqual(enriched[0]["origin_label"], "Salvador, BA")
+        self.assertEqual(enriched[0]["destination_label"], "Recife, PE")
+
+    def test_generated_html_has_roundtrip_drawer_and_explicit_labels(self):
+        with open(os.path.join(server.BASE_DIR, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn('id="directionSelect"', html)
+        self.assertIn('id="drawerBackdrop"', html)
+        self.assertIn('id="drawerTicketDetails"', html)
+        self.assertIn('id="routeDestBtn"', html)
+        self.assertIn('id="destPopover"', html)
+        self.assertIn("Ver mais", html)
+        self.assertIn("Ver menos", html)
+        self.assertIn("Não verificado", html)
+
+    def test_scanner_downgrades_mismatched_100_percent_price(self):
+        fake_trip = {
+            "price": 200.0,
+            "options": {"isGratuityTrip": True, "hasGratuityCheckout": True},
+            "parts": [{
+                "tripId": "TRIP-MISMATCH-1",
+                "serviceClass": {"name": "Convencional"},
+                "travelCompany": {"name": "Teste"},
+                "departure": {"time": "08:00", "name": "TIP"},
+                "arrival": {"time": "20:00", "name": "Rodoviária"},
+            }],
+        }
+        fake_detail = {
+            "isSoldOut": False,
+            "discounts": {
+                "youngIdFullPrice": {"availableSeats": 2, "price": 100.0, "isAvailable": True},
+                "youngIdPartialPrice": {"availableSeats": 0, "price": 100.0, "isAvailable": False},
+            },
+        }
+        with mock.patch("scanner.bff_get_json", return_value=fake_detail):
+            res = scanner.check_trip_id_jovem(fake_trip, "recife-pe-todos", "salvador-ba", "2026-12-15")
+        self.assertIsNotNone(res)
+        self.assertEqual(res["id_jovem_100_seats"], 0)
+        self.assertEqual(res["id_jovem_50_seats"], 2)
+        self.assertEqual(res["validation_status"], "unverified")
+
 
 if __name__ == "__main__":
     unittest.main()
