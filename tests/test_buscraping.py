@@ -415,6 +415,39 @@ class TestHybridServerSecurityAndResilience(unittest.TestCase):
         self.assertEqual(res["id_jovem_50_seats"], 2)
         self.assertEqual(res["validation_status"], "unverified")
 
+    def test_scanner_estimates_50_percent_price_when_api_returns_zero(self):
+        fake_trip = {
+            "price": 88.99,
+            "options": {"isGratuityTrip": True, "hasGratuityCheckout": True},
+            "parts": [{
+                "tripId": "TRIP-RA-50",
+                "serviceClass": {"name": "Convencional"},
+                "travelCompany": {"name": "Real Alagoas"},
+                "departure": {"time": "00:20", "name": "TIP"},
+                "arrival": {"time": "05:30", "name": "Maceió"},
+            }],
+        }
+        fake_detail = {
+            "isSoldOut": False,
+            "discounts": {
+                "youngIdFullPrice": {"availableSeats": 0, "price": 0.0, "isAvailable": False},
+                "youngIdPartialPrice": {"availableSeats": 2, "price": 0.0, "isAvailable": True},
+            },
+        }
+        with mock.patch("scanner.bff_get_json", return_value=fake_detail):
+            res = scanner.check_trip_id_jovem(fake_trip, "recife-pe-todos", "maceio-al", "2026-12-17")
+        self.assertIsNotNone(res)
+        self.assertEqual(res["id_jovem_100_seats"], 0)
+        self.assertEqual(res["id_jovem_50_seats"], 2)
+        self.assertEqual(res["id_jovem_50_price"], 44.49)
+        self.assertTrue(res["id_jovem_50_price_estimated"])
+
+    def test_generated_html_has_booking_revalidation_and_feedback_banner(self):
+        with open(os.path.join(server.BASE_DIR, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn("proceedToBooking", html)
+        self.assertIn('id="bookingFeedbackBanner"', html)
+
 
 if __name__ == "__main__":
     unittest.main()

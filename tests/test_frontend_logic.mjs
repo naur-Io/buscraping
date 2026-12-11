@@ -49,11 +49,11 @@ test('XSS sanitization and safeHttpUrl block script injection and javascript: UR
   assert.equal(ctx.safeHttpUrl('https://www.clickbus.com.br/viagem?tripId=123'), 'https://www.clickbus.com.br/viagem?tripId=123');
 });
 
-test('Compact V (Voucher) formatting renders clean voucher badges', () => {
+test('Compact V (Voucher) formatting renders clean voucher badges and never shows R$ 0,00 for 50%', () => {
   const fmtMoneyMatch = appScript.match(/function fmtMoney\([^)]*\)\s*\{[\s\S]*?\n    \}/);
   const seatsMatch = appScript.match(/function formatSeatsLabel\(count\)\s*\{[\s\S]*?\n    \}/);
-  const offerMatch = appScript.match(/function formatOfferBadgeText\(seats,\s*price,\s*isFree\)\s*\{[\s\S]*?\n    \}/);
-  const titleMatch = appScript.match(/function formatOfferTitle\(seats,\s*price,\s*isFree\)\s*\{[\s\S]*?\n    \}/);
+  const offerMatch = appScript.match(/function formatOfferBadgeText\([^)]*\)\s*\{[\s\S]*?\n    \}/);
+  const titleMatch = appScript.match(/function formatOfferTitle\([^)]*\)\s*\{[\s\S]*?\n    \}/);
   assert.ok(fmtMoneyMatch && seatsMatch && offerMatch && titleMatch);
 
   const ctx = {};
@@ -68,11 +68,15 @@ test('Compact V (Voucher) formatting renders clean voucher badges', () => {
   assert.equal(ctx.formatSeatsLabel(2), '2V');
 
   const freeText = ctx.formatOfferBadgeText(2, 0, true);
-  assert.ok(freeText.startsWith('2V • '));
+  assert.ok(freeText.includes('2V • Grátis'));
 
-  const halfText = ctx.formatOfferBadgeText(2, 85, false);
-  assert.ok(halfText.startsWith('2V • '));
-  assert.ok(ctx.formatOfferTitle(2, 85, false).includes('Vouchers'));
+  const halfEstText = ctx.formatOfferBadgeText(2, 44.5, false, true);
+  assert.ok(halfEstText.includes('2V • 50% (~'));
+
+  const halfMissingPrice = ctx.formatOfferBadgeText(2, 0, false, true);
+  assert.ok(halfMissingPrice.includes('Preço n/d'));
+  assert.ok(!halfMissingPrice.includes('0,00'));
+  assert.ok(ctx.formatOfferTitle(2, 44.5, false, true, 88.99).includes('Vouchers'));
 });
 
 test('Round-trip helpers identify ida vs volta and partner endpoint', () => {

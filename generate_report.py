@@ -137,13 +137,28 @@ def load_all_results() -> List[Dict[str, Any]]:
                     if s50 == 0 and p100 <= reg_price * 0.65:
                         item["id_jovem_50_seats"] = s100
                         item["id_jovem_50_price"] = p100
+                        s50 = s100
+                        p50 = p100
                     item["id_jovem_100_seats"] = 0
+                    s100 = 0
                     item["validation_status"] = "unverified"
-                    item["validation_note"] = "Percentual 100% divergente do valor; reclassificado para 50% / não verificado"
+                    item["validation_note"] = "Percentual 100% divergente do valor; reclassificado para 50%"
                 elif not item.get("validation_status"):
                     item["validation_status"] = "unverified"
                     item["validation_note"] = "Resultado em cache estático; confirme disponibilidade no site"
 
+                # Corrige 50% com preço 0.0 vindo da BFF v5 da ClickBus
+                if s50 > 0 and p50 <= 0:
+                    if reg_price > 0:
+                        item["id_jovem_50_price"] = round(reg_price * 0.5, 2)
+                        item["id_jovem_50_price_estimated"] = True
+                    else:
+                        item["id_jovem_50_price"] = 0.0
+                        item["id_jovem_50_price_estimated"] = True
+
+                item["search_url"] = item.get("search_url") or (
+                    f"https://www.clickbus.com.br/onibus/{origin_slug}/{dest_slug}?departureDate={item.get('date', '')}&gratuity=true"
+                )
                 item["seat_map_url"] = item.get("seat_map_url") or build_seat_map_url(
                     str(item.get("trip_id", "")), origin_slug, dest_slug
                 )
@@ -152,7 +167,7 @@ def load_all_results() -> List[Dict[str, Any]]:
             print(f"[WARN] Falha ao ler {path}: {e}")
     dedup: Dict[tuple, Dict[str, Any]] = {}
     for r in all_items:
-        if not r.get("has_online_gratuity") and r.get("id_jovem_100_seats", 0) == 0 and r.get("id_jovem_50_seats", 0) == 0:
+        if int(r.get("id_jovem_100_seats") or 0) <= 0 and int(r.get("id_jovem_50_seats") or 0) <= 0:
             continue
         key = (r["origin_slug"], r["destination_slug"], r["date"], r["trip_id"])
         dedup[key] = r
@@ -1157,6 +1172,31 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       display: flex;
     }}
 
+    .booking-feedback-banner {{
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.45;
+      flex-wrap: wrap;
+    }}
+
+    .booking-feedback-banner.show {{
+      display: flex;
+    }}
+
+    .booking-feedback-banner.is-error {{
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
+    }}
+
     .scan-spinner {{
       width: 12px;
       height: 12px;
@@ -1924,6 +1964,14 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           <span id="liveScanText">Buscando passagens ID Jovem ao vivo...</span>
         </span>
         <button type="button" class="naur-btn" id="stopScanBtn" style="padding:5px 12px;font-size:11.5px">Pausar busca</button>
+      </div>
+
+      <div class="booking-feedback-banner" id="bookingFeedbackBanner" role="alert" aria-live="assertive">
+        <span id="bookingFeedbackText"></span>
+        <div style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <a class="buy-pill primary" id="bookingFallbackLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none">Abrir busca na ClickBus &gt;</a>
+          <button type="button" class="naur-btn" id="bookingFeedbackClose" style="padding:5px 12px;font-size:11.5px">Fechar</button>
+        </div>
       </div>
 
       <div class="table-wrap">
@@ -3100,24 +3148,110 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       return `${{n}}V`;
     }}
 
-    function formatOfferBadgeText(seats, price, isFree) {{
+    function formatOfferBadgeText(seats, price, isFree, isEstimated = false) {{
       const n = Number(seats) || 0;
-      return `${{n}}V • ${{fmtMoney(price)}}`;
+      const p = Number(price) || 0;
+      if (isFree) {{
+        return `${{n}}V • Grátis (${{fmtMoney(p)}})`;
+      }}
+      if (p > 0) {{
+        return `${{n}}V • 50% (${{isEstimated ? '~' : ''}}${{fmtMoney(p)}})`;
+      }}
+      return `${{n}}V • 50% (Preço n/d)`;
     }}
 
-    function formatOfferTitle(seats, price, isFree) {{
+    function formatOfferTitle(seats, price, isFree, isEstimated = false, regularPrice = 0) {{
       const n = Number(seats) || 0;
+      const p = Number(price) || 0;
+      const reg = Number(regularPrice) || 0;
       const voucherWord = n === 1 ? 'Voucher' : 'Vouchers';
-      return isFree
-        ? `${{n}} ${{voucherWord}} ID Jovem 100% Grátis (${{fmtMoney(price)}} cada)`
-        : `${{n}} ${{voucherWord}} ID Jovem 50% (${{fmtMoney(price)}} cada)`;
+      const regPart = reg > 0 ? ` (Tarifa cheia: ${{fmtMoney(reg)}})` : '';
+      if (isFree) {{
+        return `${{n}} ${{voucherWord}} • ID Jovem 100% Grátis (${{fmtMoney(p)}} cada)${{regPart}}`;
+      }}
+      if (p > 0) {{
+        const estNote = isEstimated ? ' [valor estimado de 50% — fonte retornou R$ 0,00]' : '';
+        return `${{n}} ${{voucherWord}} • ID Jovem 50% (${{fmtMoney(p)}} cada)${{regPart}}${{estNote}}`;
+      }}
+      return `${{n}} ${{voucherWord}} • ID Jovem 50% (preço não informado pela fonte)${{regPart}}`;
     }}
 
-    async function scanRouteDateLive(fromHub, toHub, dateIso, signal, direction = 'ida') {{
+    function showBookingFeedback(message, fallbackUrl = '', isError = false) {{
+      const banner = document.getElementById('bookingFeedbackBanner');
+      const textEl = document.getElementById('bookingFeedbackText');
+      const linkEl = document.getElementById('bookingFallbackLink');
+      if (!banner || !textEl || !linkEl) return;
+      textEl.textContent = message;
+      banner.classList.toggle('is-error', Boolean(isError));
+      if (fallbackUrl) {{
+        linkEl.href = safeHttpUrl(fallbackUrl);
+        linkEl.style.display = 'inline-flex';
+      }} else {{
+        linkEl.style.display = 'none';
+      }}
+      banner.classList.add('show');
+    }}
+
+    document.getElementById('bookingFeedbackClose')?.addEventListener('click', () => {{
+      document.getElementById('bookingFeedbackBanner')?.classList.remove('show');
+    }});
+
+    async function proceedToBooking(trip, triggerBtn) {{
+      if (!trip) return;
+      const fallbackSearchUrl = trip.search_url || `${{WEB_BASE_URL}}/onibus/${{encodeURIComponent(trip.origin_slug || currentOrigin.slug)}}/${{encodeURIComponent(trip.destination_slug)}}?departureDate=${{encodeURIComponent(trip.date)}}&gratuity=true`;
+      const prevText = triggerBtn ? triggerBtn.textContent : '';
+      if (triggerBtn) {{
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = 'Verificando...';
+      }}
+
+      try {{
+        const origSlug = trip.origin_slug || currentOrigin.slug;
+        const destSlug = trip.destination_slug;
+        const freshTrips = await scanRouteDateLive(origSlug, destSlug, trip.date, undefined, getTripDirection(trip), true);
+        const match = freshTrips.find(f => f.company === trip.company && f.departure_time === trip.departure_time)
+          || freshTrips.find(f => f.trip_id === trip.trip_id);
+
+        if (!match || (Number(match.id_jovem_100_seats) <= 0 && Number(match.id_jovem_50_seats) <= 0)) {{
+          showBookingFeedback(
+            `A viagem ${{trip.company}} (${{fmtDate(trip.date)}} às ${{trip.departure_time}}) não possui mais vagas ID Jovem disponíveis na ClickBus ou expirou. Atualize a busca para ver horários disponíveis.`,
+            fallbackSearchUrl,
+            true
+          );
+          return;
+        }}
+
+        // Atualiza os dados locais com o trip_id fresco e abre a página oficial de busca da ClickBus
+        // (que inicializa a sessão de reserva e evita o loop de retorno ao clicar em "Continuar a reserva")
+        trip.trip_id = match.trip_id;
+        trip.id_jovem_100_seats = match.id_jovem_100_seats;
+        trip.id_jovem_100_price = match.id_jovem_100_price;
+        trip.id_jovem_50_seats = match.id_jovem_50_seats;
+        trip.id_jovem_50_price = match.id_jovem_50_price;
+        trip.id_jovem_50_price_estimated = match.id_jovem_50_price_estimated;
+        trip.seat_map_url = match.seat_map_url;
+        trip.search_url = match.search_url || fallbackSearchUrl;
+        document.getElementById('bookingFeedbackBanner')?.classList.remove('show');
+        window.open(safeHttpUrl(trip.search_url), '_blank', 'noopener,noreferrer');
+      }} catch (_) {{
+        showBookingFeedback(
+          `Não foi possível revalidar esta viagem em tempo real agora (bloqueio de rede ou API temporariamente indisponível). Você pode abrir a busca oficial na ClickBus para conferir a disponibilidade atual.`,
+          fallbackSearchUrl,
+          false
+        );
+      }} finally {{
+        if (triggerBtn) {{
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = prevText;
+        }}
+      }}
+    }}
+
+    async function scanRouteDateLive(fromHub, toHub, dateIso, signal, direction = 'ida', forceRefresh = false) {{
       const originSlug = typeof fromHub === 'string' ? fromHub : fromHub.slug;
       const destSlug = typeof toHub === 'string' ? toHub : toHub.slug;
       const cacheKey = `${{originSlug}}__${{destSlug}}__${{dateIso}}`;
-      if (browserRouteCache.has(cacheKey)) {{
+      if (!forceRefresh && browserRouteCache.has(cacheKey)) {{
         return browserRouteCache.get(cacheKey).map(item => ({{ ...item, direction }}));
       }}
 
@@ -3181,7 +3315,17 @@ def build_html(data: List[Dict[str, Any]]) -> None:
 
         const regPrice = Number(t.price ?? p0.price ?? 0);
         const p100 = y100.price !== undefined && y100.price !== null ? Number(y100.price) : 0;
-        let p50 = y50.price !== undefined && y50.price !== null ? Number(y50.price) : Math.round((regPrice / 2) * 100) / 100;
+        const p50FromApi = y50.price !== undefined && y50.price !== null ? Number(y50.price) : 0;
+        let p50Estimated = false;
+        let p50 = 0;
+        if (p50FromApi > 0) {{
+          p50 = p50FromApi;
+        }} else if (regPrice > 0) {{
+          p50 = Math.round((regPrice / 2) * 100) / 100;
+          p50Estimated = true;
+        }} else {{
+          p50Estimated = true;
+        }}
 
         let s100 = rawS100;
         let s50 = rawS50;
@@ -3192,10 +3336,11 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           if (s50 <= 0 && p100 <= regPrice * 0.65) {{
             s50 = s100;
             p50 = p100;
+            p50Estimated = false;
           }}
           s100 = 0;
           validationStatus = 'unverified';
-          validationNote = 'Percentual 100% divergente do valor; exibido apenas como 50% / não verificado';
+          validationNote = 'Percentual 100% divergente do valor; exibido apenas como 50%';
         }}
 
         if (s100 <= 0 && s50 <= 0) continue;
@@ -3215,6 +3360,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           id_jovem_100_price: p100,
           id_jovem_50_seats: s50,
           id_jovem_50_price: p50,
+          id_jovem_50_price_estimated: p50Estimated,
           has_online_gratuity: true,
           validation_status: validationStatus,
           validation_note: validationNote,
@@ -3733,6 +3879,13 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         return;
       }}
 
+      const bookBtn = e.target.closest('[data-book-trip]');
+      if (bookBtn) {{
+        const tripId = bookBtn.dataset.bookTrip;
+        const tripObj = DATA.find(r => getTripKey(r) === tripId);
+        proceedToBooking(tripObj, bookBtn);
+        return;
+      }}
       if (e.target.closest('a')) return;
       const checkbox = e.target.closest('input[type="checkbox"][data-row-id]');
       if (checkbox) {{
@@ -3759,10 +3912,10 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     }});
 
     // FLOATING BAR & WHATSAPP
-    document.getElementById('openSeatsBtn').addEventListener('click', () => {{
+    document.getElementById('openSeatsBtn').addEventListener('click', (e) => {{
       const items = getSelectedTrips();
       if (!items.length) return;
-      window.open(safeHttpUrl(items[items.length - 1].seat_map_url), '_blank', 'noopener,noreferrer');
+      proceedToBooking(items[items.length - 1], e.currentTarget);
     }});
 
     document.getElementById('openSiteBtn').addEventListener('click', () => {{
@@ -3983,10 +4136,10 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           const dir = getTripDirection(r);
           const dirLabel = dir === 'volta' ? 'Volta' : 'Ida';
           const b100 = r.id_jovem_100_seats > 0
-            ? `<span class="badge badge-100" title="${{escHtml(formatOfferTitle(r.id_jovem_100_seats, r.id_jovem_100_price, true))}}">${{escHtml(formatOfferBadgeText(r.id_jovem_100_seats, r.id_jovem_100_price, true))}}</span>`
+            ? `<span class="badge badge-100" title="${{escHtml(formatOfferTitle(r.id_jovem_100_seats, r.id_jovem_100_price, true, false, r.regular_price))}}">${{escHtml(formatOfferBadgeText(r.id_jovem_100_seats, r.id_jovem_100_price, true))}}</span>`
             : `<span class="badge-empty">Esgotado</span>`;
           const b50 = r.id_jovem_50_seats > 0
-            ? `<span class="badge badge-50" title="${{escHtml(formatOfferTitle(r.id_jovem_50_seats, r.id_jovem_50_price, false))}}">${{escHtml(formatOfferBadgeText(r.id_jovem_50_seats, r.id_jovem_50_price, false))}}</span>`
+            ? `<span class="badge badge-50" title="${{escHtml(formatOfferTitle(r.id_jovem_50_seats, r.id_jovem_50_price, false, Boolean(r.id_jovem_50_price_estimated), r.regular_price))}}">${{escHtml(formatOfferBadgeText(r.id_jovem_50_seats, r.id_jovem_50_price, false, Boolean(r.id_jovem_50_price_estimated)))}}</span>`
             : `<span class="badge-empty">Esgotado</span>`;
 
           const origUf = r.origin_uf || currentOrigin.uf;
@@ -4032,7 +4185,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
               <td data-label="ID Jovem 50%">${{b50}}</td>
               <td data-label="Ações Diretas" style="text-align:right">
                 <div class="action-group">
-                  <a class="buy-pill primary" href="${{seatUrl}}" target="_blank" rel="noopener noreferrer" title="Abrir direto o mapa de assentos desta viagem com ID Jovem">Assentos &gt;</a>
+                  <button type="button" class="buy-pill primary" data-book-trip="${{escHtml(id)}}" title="Revalidar vaga ao vivo e abrir reserva na ClickBus">Assentos &gt;</button>
                   <a class="buy-pill" href="${{siteUrl}}" target="_blank" rel="noopener noreferrer" title="Ver a passagem na página de busca do site">Ver no Site &gt;</a>
                 </div>
               </td>
@@ -4065,11 +4218,14 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         const dirLabel = dir === 'volta' ? 'Volta' : 'Ida';
         const origLbl = lastTrip.origin_label || `${{currentOrigin.city}}, ${{currentOrigin.uf}}`;
         const b100Detail = lastTrip.id_jovem_100_seats > 0
-          ? `<span class="badge badge-100" title="${{escHtml(formatOfferTitle(lastTrip.id_jovem_100_seats, lastTrip.id_jovem_100_price, true))}}">${{escHtml(formatOfferBadgeText(lastTrip.id_jovem_100_seats, lastTrip.id_jovem_100_price, true))}}</span>`
+          ? `<span class="badge badge-100" title="${{escHtml(formatOfferTitle(lastTrip.id_jovem_100_seats, lastTrip.id_jovem_100_price, true, false, lastTrip.regular_price))}}">${{escHtml(formatOfferBadgeText(lastTrip.id_jovem_100_seats, lastTrip.id_jovem_100_price, true))}}</span>`
           : '<span class="badge-empty">Esgotado</span>';
         const b50Detail = lastTrip.id_jovem_50_seats > 0
-          ? `<span class="badge badge-50" title="${{escHtml(formatOfferTitle(lastTrip.id_jovem_50_seats, lastTrip.id_jovem_50_price, false))}}">${{escHtml(formatOfferBadgeText(lastTrip.id_jovem_50_seats, lastTrip.id_jovem_50_price, false))}}</span>`
+          ? `<span class="badge badge-50" title="${{escHtml(formatOfferTitle(lastTrip.id_jovem_50_seats, lastTrip.id_jovem_50_price, false, Boolean(lastTrip.id_jovem_50_price_estimated), lastTrip.regular_price))}}">${{escHtml(formatOfferBadgeText(lastTrip.id_jovem_50_seats, lastTrip.id_jovem_50_price, false, Boolean(lastTrip.id_jovem_50_price_estimated)))}}</span>`
           : '<span class="badge-empty">Esgotado</span>';
+        const regPriceDetail = Number(lastTrip.regular_price) > 0
+          ? `<div class="drawer-detail-row"><span class="drawer-detail-label">Tarifa Cheia</span><span>${{escHtml(fmtMoney(lastTrip.regular_price))}}</span></div>`
+          : '';
 
         detailsBox.innerHTML = `
           <div class="drawer-detail-card">
@@ -4092,6 +4248,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
               <span class="drawer-detail-label">ID Jovem 50%</span>
               <span>${{b50Detail}}</span>
             </div>
+            ${{regPriceDetail}}
           </div>
         `;
       }} else {{

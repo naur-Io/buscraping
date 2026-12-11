@@ -181,8 +181,20 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
     regular_price = float(trip.get("price") or p0.get("price") or 0.0)
     duration = (trip.get("duration") or {}).get("hours") or p0.get("duration") or ""
 
-    p100 = float(y100.get("price")) if y100.get("price") is not None else 0.0
-    p50 = float(y50.get("price")) if y50.get("price") is not None else round(regular_price / 2, 2)
+    raw_p100 = y100.get("price")
+    p100 = float(raw_p100) if raw_p100 is not None else 0.0
+
+    raw_p50 = y50.get("price")
+    p50_from_api = float(raw_p50) if raw_p50 is not None else 0.0
+    p50_estimated = False
+    if p50_from_api > 0:
+        p50 = p50_from_api
+    elif regular_price > 0:
+        p50 = round(regular_price * 0.5, 2)
+        p50_estimated = True
+    else:
+        p50 = 0.0
+        p50_estimated = True
 
     # Validação cruzada de percentual real: 100% ID Jovem não pode custar ~50% da tarifa cheia
     s100 = raw_s100
@@ -195,6 +207,7 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
         if s50 == 0 and p100 <= regular_price * 0.65:
             s50 = s100
             p50 = p100
+            p50_estimated = False
         s100 = 0
         validation_status = "unverified"
         validation_note = "Percentual 100% divergente do valor cobrado; exibido apenas como 50% / não verificado"
@@ -217,8 +230,12 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
         "regular_price": regular_price,
         "id_jovem_100_seats": s100,
         "id_jovem_100_price": p100,
+        "id_jovem_100_discount_pct": 100,
         "id_jovem_50_seats": s50,
         "id_jovem_50_price": p50,
+        "id_jovem_50_price_estimated": p50_estimated,
+        "id_jovem_50_discount_pct": 50,
+        "availability_status": "available",
         "has_online_gratuity": bool(y100 or y50),
         "validation_status": validation_status,
         "validation_note": validation_note,
