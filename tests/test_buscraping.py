@@ -380,14 +380,14 @@ class TestHybridServerSecurityAndResilience(unittest.TestCase):
     def test_generated_html_has_roundtrip_drawer_and_explicit_labels(self):
         with open(os.path.join(server.BASE_DIR, "index.html"), encoding="utf-8") as f:
             html = f.read()
-        self.assertIn('id="directionSelect"', html)
+        self.assertNotIn('id="directionSelect"', html)
         self.assertIn('id="drawerBackdrop"', html)
         self.assertIn('id="drawerTicketDetails"', html)
         self.assertIn('id="routeDestBtn"', html)
         self.assertIn('id="destPopover"', html)
         self.assertIn("Ver mais", html)
         self.assertIn("Ver menos", html)
-        self.assertIn("Não verificado", html)
+        self.assertNotIn("Não verificado", html)
 
     def test_scanner_downgrades_mismatched_100_percent_price(self):
         fake_trip = {

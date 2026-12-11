@@ -1894,12 +1894,6 @@ def build_html(data: List[Dict[str, Any]]) -> None:
             <option value="Dom">Domingo</option>
           </select>
 
-          <select class="naur-select" id="directionSelect" aria-label="Filtrar sentido da viagem">
-            <option value="all">Ida e Volta</option>
-            <option value="ida">Somente Ida</option>
-            <option value="volta">Somente Volta</option>
-          </select>
-
           <select class="naur-select" id="pageSizeSelect" aria-label="Quantidade por página" title="Quantidade de passagens exibidas por página">
             <option value="10">Exibir: 10</option>
             <option value="20" selected>Exibir: 20</option>
@@ -2052,7 +2046,6 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     let filterDest = 'all';
     let filterCompany = 'all';
     let filterWeekday = 'all';
-    let filterDirection = 'all';
     let filterType = 'all';
     let query = '';
     let currentPage = 1;
@@ -3352,12 +3345,8 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       const capitalsFirst = destinations.slice().sort((a, b) => Number(Boolean(b.capital)) - Number(Boolean(a.capital)));
       for (const d of dates) {{
         for (const dest of capitalsFirst) {{
-          if (filterDirection !== 'volta') {{
-            tasks.push({{ date: d, from: originObj, to: dest, direction: 'ida' }});
-          }}
-          if (filterDirection !== 'ida') {{
-            tasks.push({{ date: d, from: dest, to: originObj, direction: 'volta' }});
-          }}
+          tasks.push({{ date: d, from: originObj, to: dest, direction: 'ida' }});
+          tasks.push({{ date: d, from: dest, to: originObj, direction: 'volta' }});
         }}
       }}
 
@@ -3643,11 +3632,6 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       currentPage = 1;
       render();
     }});
-    document.getElementById('directionSelect').addEventListener('change', e => {{
-      filterDirection = e.target.value;
-      currentPage = 1;
-      render();
-    }});
     document.getElementById('searchBox').addEventListener('input', e => {{
       query = e.target.value.trim().toLowerCase();
       currentPage = 1;
@@ -3676,13 +3660,11 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       syncRouteDestLabel();
       filterCompany = 'all';
       filterWeekday = 'all';
-      filterDirection = 'all';
       filterType = 'all';
       query = '';
       pageSize = 20;
       currentPage = 1;
       document.getElementById('weekdaySelect').value = 'all';
-      document.getElementById('directionSelect').value = 'all';
       document.getElementById('pageSizeSelect').value = '20';
       document.getElementById('searchBox').value = '';
       document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
@@ -3709,7 +3691,6 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         const id = getTripKey(r);
         const dir = getTripDirection(r);
         const partner = getTripPartner(r);
-        if (filterDirection !== 'all' && dir !== filterDirection) return false;
         if (filterState !== 'all' && partner.uf !== filterState) return false;
         if (filterDest !== 'all' && partner.label !== filterDest) return false;
         if (filterCompany !== 'all' && r.company !== filterCompany) return false;
@@ -4013,10 +3994,6 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           const origLbl = r.origin_label || `${{currentOrigin.city}}, ${{currentOrigin.uf}}`;
           const rowOrigFlag = safeHttpUrl(r.origin_flag_url || FLAGS[origUf] || originFlag);
           const destFlag = safeHttpUrl(r.flag_url || FLAGS[r.uf] || originFlag);
-          const isUnverified = r.validation_status !== 'verified';
-          const verifBadge = isUnverified
-            ? `<span class="validation-badge unverified" title="${{escHtml(r.validation_note || 'Confirme o percentual real no site antes de emitir')}}">Não verificado</span>`
-            : '';
 
           const rawTerm = String(r.departure_terminal || '');
           const shortTerm = rawTerm.includes('Aeroporto')
@@ -4041,7 +4018,6 @@ def build_html(data: List[Dict[str, Any]]) -> None:
               </td>
               <td data-label="Rota">
                 <div class="route-cell">
-                  <span class="dir-badge ${{dir}}">${{dirLabel}}</span>
                   <img class="flag-icon" src="${{rowOrigFlag}}" alt="${{escHtml(origUf)}}" title="${{escHtml(origState)}}" />
                   <span class="route-arrow">&gt;</span>
                   <img class="flag-icon" src="${{destFlag}}" alt="${{escHtml(r.uf)}}" title="${{escHtml(r.state_name)}}" />
@@ -4050,7 +4026,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
               </td>
               <td data-label="Transportadora">
                 <strong>${{escHtml(r.company)}}</strong>
-                <span style="color:var(--text-muted);font-size:12px">• ${{escHtml(shortTerm)}}</span>${{verifBadge}}
+                <span style="color:var(--text-muted);font-size:12px">• ${{escHtml(shortTerm)}}</span>
               </td>
               <td data-label="ID Jovem 100%">${{b100}}</td>
               <td data-label="ID Jovem 50%">${{b50}}</td>
@@ -4094,14 +4070,10 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         const b50Detail = lastTrip.id_jovem_50_seats > 0
           ? `<span class="badge badge-50" title="${{escHtml(formatOfferTitle(lastTrip.id_jovem_50_seats, lastTrip.id_jovem_50_price, false))}}">${{escHtml(formatOfferBadgeText(lastTrip.id_jovem_50_seats, lastTrip.id_jovem_50_price, false))}}</span>`
           : '<span class="badge-empty">Esgotado</span>';
-        const drawerVerif = lastTrip.validation_status !== 'verified'
-          ? `<div class="drawer-detail-row"><span class="drawer-detail-label">Validação</span><span class="validation-badge unverified">Não verificado • confirme no site</span></div>`
-          : '';
 
         detailsBox.innerHTML = `
           <div class="drawer-detail-card">
             <div class="drawer-detail-row">
-              <span class="dir-badge ${{dir}}">${{dirLabel}}</span>
               <strong>${{escHtml(origLbl)}} &gt; ${{escHtml(lastTrip.destination_label)}}</strong>
             </div>
             <div class="drawer-detail-row">
@@ -4120,7 +4092,6 @@ def build_html(data: List[Dict[str, Any]]) -> None:
               <span class="drawer-detail-label">ID Jovem 50%</span>
               <span>${{b50Detail}}</span>
             </div>
-            ${{drawerVerif}}
           </div>
         `;
       }} else {{
