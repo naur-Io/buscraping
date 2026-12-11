@@ -1600,7 +1600,7 @@
         <div>
           <div class="intro-header" style="margin-bottom:12px">
             <span class="intro-label">BUSCRAPING • ID JOVEM</span>
-            <span id="updatedAtLabel" style="font-size:11px;color:var(--text-muted)">Atualizado 11/12/2026 12:26</span>
+            <span id="updatedAtLabel" style="font-size:11px;color:var(--text-muted)">Atualizado 11/12/2026 12:32</span>
           </div>
           <h1 class="intro-title" style="margin-bottom:12px">Passagens ID Jovem 100% &amp; 50%</h1>
 
@@ -3010,21 +3010,26 @@
 
     function proceedToBooking(trip) {
       if (!trip) return;
-      const targetUrl = safeHttpUrl(
+      const origSlug = trip.origin_slug || currentOrigin.slug;
+      const destSlug = trip.destination_slug;
+      const seatMapUrl = safeHttpUrl(
+        trip.seat_map_url || buildClientSeatMapUrl(trip.trip_id, origSlug, destSlug)
+      );
+      const fallbackSearchUrl = safeHttpUrl(
         trip.search_url ||
-        `${WEB_BASE_URL}/onibus/${encodeURIComponent(trip.origin_slug || currentOrigin.slug)}/${encodeURIComponent(trip.destination_slug)}?departureDate=${encodeURIComponent(trip.date)}&gratuity=true`
+        `${WEB_BASE_URL}/onibus/${encodeURIComponent(origSlug)}/${encodeURIComponent(destSlug)}?departureDate=${encodeURIComponent(trip.date)}&gratuity=true`
       );
       if (trip._soldOutConfirmed) {
         const msg = `A viagem ${trip.company} (${fmtDate(trip.date)} às ${trip.departure_time}) não possui mais vagas ID Jovem disponíveis na ClickBus.`;
-        showBookingFeedback(msg, targetUrl, true);
+        showBookingFeedback(msg, fallbackSearchUrl, true);
         const statusEl = document.getElementById('drawerBookingStatus');
         if (statusEl) statusEl.textContent = msg;
         return;
       }
-      // Abertura síncrona dentro do evento de clique para não ser bloqueada pelo navegador
-      const opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      // Abertura síncrona diretamente no mapa de assentos (/viagem?tripId=...)
+      const opened = window.open(seatMapUrl, '_blank', 'noopener,noreferrer');
       if (!opened) {
-        window.location.assign(targetUrl);
+        window.location.assign(seatMapUrl);
       }
     }
 

@@ -449,6 +449,21 @@ class TestHybridServerSecurityAndResilience(unittest.TestCase):
         self.assertIn("revalidateTripInBackground", html)
         self.assertIn('id="drawerBookingStatus"', html)
         self.assertIn('id="bookingFeedbackBanner"', html)
+        self.assertIn("window.open(seatMapUrl", html)
+
+    def test_seat_map_url_preserves_trip_id_route_and_id_jovem_params(self):
+        for orig, dest, tid in [
+            ("recife-pe-todos", "salvador-ba", "TRIP-CATEDRAL-1"),
+            ("recife-pe-todos", "maceio-al", "TRIP-REAL-ALAGOAS-2"),
+            ("salvador-ba", "recife-pe-todos", "TRIP-GONTIJO-3"),
+        ]:
+            url = generate_report.build_seat_map_url(tid, orig, dest)
+            self.assertTrue(url.startswith("https://www.clickbus.com.br/viagem?"))
+            self.assertIn(f"tripId={tid}", url)
+            self.assertIn("discount=true", url)
+            self.assertIn("clientId=2", url)
+            self.assertIn(f"routeOrigin={orig}", url)
+            self.assertIn(f"routeDestination={dest}", url)
 
 
 if __name__ == "__main__":

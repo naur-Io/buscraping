@@ -159,7 +159,7 @@ def load_all_results() -> List[Dict[str, Any]]:
                 item["search_url"] = item.get("search_url") or (
                     f"https://www.clickbus.com.br/onibus/{origin_slug}/{dest_slug}?departureDate={item.get('date', '')}&gratuity=true"
                 )
-                item["seat_map_url"] = item.get("seat_map_url") or build_seat_map_url(
+                item["seat_map_url"] = build_seat_map_url(
                     str(item.get("trip_id", "")), origin_slug, dest_slug
                 )
                 all_items.append(item)
@@ -3198,21 +3198,26 @@ def build_html(data: List[Dict[str, Any]]) -> None:
 
     function proceedToBooking(trip) {{
       if (!trip) return;
-      const targetUrl = safeHttpUrl(
+      const origSlug = trip.origin_slug || currentOrigin.slug;
+      const destSlug = trip.destination_slug;
+      const seatMapUrl = safeHttpUrl(
+        trip.seat_map_url || buildClientSeatMapUrl(trip.trip_id, origSlug, destSlug)
+      );
+      const fallbackSearchUrl = safeHttpUrl(
         trip.search_url ||
-        `${{WEB_BASE_URL}}/onibus/${{encodeURIComponent(trip.origin_slug || currentOrigin.slug)}}/${{encodeURIComponent(trip.destination_slug)}}?departureDate=${{encodeURIComponent(trip.date)}}&gratuity=true`
+        `${{WEB_BASE_URL}}/onibus/${{encodeURIComponent(origSlug)}}/${{encodeURIComponent(destSlug)}}?departureDate=${{encodeURIComponent(trip.date)}}&gratuity=true`
       );
       if (trip._soldOutConfirmed) {{
         const msg = `A viagem ${{trip.company}} (${{fmtDate(trip.date)}} às ${{trip.departure_time}}) não possui mais vagas ID Jovem disponíveis na ClickBus.`;
-        showBookingFeedback(msg, targetUrl, true);
+        showBookingFeedback(msg, fallbackSearchUrl, true);
         const statusEl = document.getElementById('drawerBookingStatus');
         if (statusEl) statusEl.textContent = msg;
         return;
       }}
-      // Abertura síncrona dentro do evento de clique para não ser bloqueada pelo navegador
-      const opened = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      // Abertura síncrona diretamente no mapa de assentos (/viagem?tripId=...)
+      const opened = window.open(seatMapUrl, '_blank', 'noopener,noreferrer');
       if (!opened) {{
-        window.location.assign(targetUrl);
+        window.location.assign(seatMapUrl);
       }}
     }}
 
