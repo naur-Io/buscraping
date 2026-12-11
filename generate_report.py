@@ -162,11 +162,16 @@ def load_all_results() -> List[Dict[str, Any]]:
                 item["seat_map_url"] = build_seat_map_url(
                     str(item.get("trip_id", "")), origin_slug, dest_slug
                 )
+                item["id_jovem_status"] = (
+                    "confirmed" if item.get("validation_status") == "verified" else "unverified"
+                )
                 all_items.append(item)
         except Exception as e:
             print(f"[WARN] Falha ao ler {path}: {e}")
     dedup: Dict[tuple, Dict[str, Any]] = {}
     for r in all_items:
+        if r.get("id_jovem_status") == "sold_out":
+            continue
         if int(r.get("id_jovem_100_seats") or 0) <= 0 and int(r.get("id_jovem_50_seats") or 0) <= 0:
             continue
         key = (r["origin_slug"], r["destination_slug"], r["date"], r["trip_id"])
@@ -2041,8 +2046,8 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     <div class="drawer-ticket-details" id="drawerTicketDetails"></div>
     <span id="selCount" style="font-weight:700;font-size:13px">0 selecionadas</span>
     <div class="wa-floating-actions">
-      <button type="button" class="accent-btn" id="openSeatsBtn">Selecionar Assentos &gt;</button>
-      <button type="button" class="naur-btn" id="openSiteBtn">Ver no Site &gt;</button>
+      <button type="button" class="accent-btn" id="openSeatsBtn">Escolher na ClickBus &gt;</button>
+      <button type="button" class="naur-btn" id="openSiteBtn">Ver Rota &gt;</button>
       <button type="button" class="wa-send-btn" id="waBtn">Enviar WhatsApp &gt;</button>
       <button type="button" class="naur-btn" id="copyBtn">Copiar</button>
       <button type="button" class="naur-btn" id="viewSelBtn">Filtrar seleção</button>
@@ -3196,36 +3201,45 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       document.getElementById('bookingFeedbackBanner')?.classList.remove('show');
     }});
 
+    function getIdJovemStatus(trip) {{
+      if (!trip) return 'sold_out';
+      if (trip._soldOutConfirmed || trip.id_jovem_status === 'sold_out') return 'sold_out';
+      const s100 = Number(trip.id_jovem_100_seats || 0);
+      const s50 = Number(trip.id_jovem_50_seats || 0);
+      if (s100 <= 0 && s50 <= 0) return 'sold_out';
+      if (trip.id_jovem_status === 'confirmed' || trip.validation_status === 'verified') return 'confirmed';
+      return 'unverified';
+    }}
+
     function proceedToBooking(trip) {{
       if (!trip) return;
       const origSlug = trip.origin_slug || currentOrigin.slug;
       const destSlug = trip.destination_slug;
-      const seatMapUrl = safeHttpUrl(
-        trip.seat_map_url || buildClientSeatMapUrl(trip.trip_id, origSlug, destSlug)
-      );
-      const fallbackSearchUrl = safeHttpUrl(
+      const routeSearchUrl = safeHttpUrl(
         trip.search_url ||
         `${{WEB_BASE_URL}}/onibus/${{encodeURIComponent(origSlug)}}/${{encodeURIComponent(destSlug)}}?departureDate=${{encodeURIComponent(trip.date)}}&gratuity=true`
       );
-      if (trip._soldOutConfirmed) {{
+      if (getIdJovemStatus(trip) === 'sold_out') {{
         const msg = `A viagem ${{trip.company}} (${{fmtDate(trip.date)}} às ${{trip.departure_time}}) não possui mais vagas ID Jovem disponíveis na ClickBus.`;
-        showBookingFeedback(msg, fallbackSearchUrl, true);
+        showBookingFeedback(msg, routeSearchUrl, true);
         const statusEl = document.getElementById('drawerBookingStatus');
         if (statusEl) statusEl.textContent = msg;
+        render();
         return;
       }}
-      // Abertura síncrona diretamente no mapa de assentos (/viagem?tripId=...)
-      const opened = window.open(seatMapUrl, '_blank', 'noopener,noreferrer');
+      // Direciona para a página da rota na ClickBus (sem auto-selecionar passagem, horário ou assento)
+      const opened = window.open(routeSearchUrl, '_blank', 'noopener,noreferrer');
       if (!opened) {{
-        window.location.assign(seatMapUrl);
+        window.location.assign(routeSearchUrl);
       }}
     }}
 
     async function revalidateTripInBackground(trip) {{
       if (!trip || trip._revalidating || trip._revalidatedOk) return;
       trip._revalidating = true;
-      const statusEl = document.getElementById('drawerBookingStatus');
-      if (statusEl) statusEl.textContent = 'Verificando disponibilidade atual...';
+      trip._revalidationMessage = 'Verificando disponibilidade ID Jovem ao vivo...';
+      const statusElInit = document.getElementById('drawerBookingStatus');
+      if (statusElInit) statusElInit.textContent = trip._revalidationMessage;
       try {{
         const origSlug = trip.origin_slug || currentOrigin.slug;
         const destSlug = trip.destination_slug;
@@ -3234,10 +3248,20 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           || freshTrips.find(f => f.trip_id === trip.trip_id);
         if (!match || (Number(match.id_jovem_100_seats) <= 0 && Number(match.id_jovem_50_seats) <= 0)) {{
           trip._soldOutConfirmed = true;
-          if (statusEl) statusEl.textContent = 'Atenção: vagas ID Jovem esgotadas na consulta ao vivo.';
+          trip.id_jovem_status = 'sold_out';
+          trip.id_jovem_100_seats = 0;
+          trip.id_jovem_50_seats = 0;
+          selected.delete(getTripKey(trip));
+          saveSelected();
+          const msg = `A viagem ${{trip.company}} (${{fmtDate(trip.date)}} às ${{trip.departure_time}}) não possui mais vagas ID Jovem disponíveis na ClickBus e foi removida da lista.`;
+          trip._revalidationMessage = msg;
+          showBookingFeedback(msg, trip.search_url, true);
+          render();
         }} else {{
           trip._soldOutConfirmed = false;
           trip._revalidatedOk = true;
+          trip.validation_status = match.validation_status || 'verified';
+          trip.id_jovem_status = match.id_jovem_status || (trip.validation_status === 'verified' ? 'confirmed' : 'unverified');
           trip.trip_id = match.trip_id;
           trip.id_jovem_100_seats = match.id_jovem_100_seats;
           trip.id_jovem_100_price = match.id_jovem_100_price;
@@ -3246,10 +3270,13 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           trip.id_jovem_50_price_estimated = match.id_jovem_50_price_estimated;
           trip.seat_map_url = match.seat_map_url;
           trip.search_url = match.search_url || trip.search_url;
-          if (statusEl) statusEl.textContent = 'Disponibilidade confirmada ao vivo.';
+          trip._revalidationMessage = 'Vagas ID Jovem confirmadas ao vivo.';
+          render();
         }}
       }} catch (_) {{
-        if (statusEl) statusEl.textContent = 'Clique em Selecionar Assentos para conferir na ClickBus.';
+        trip._revalidationMessage = 'Não foi possível verificar ao vivo; abra a rota na ClickBus para confirmar.';
+        const statusElErr = document.getElementById('drawerBookingStatus');
+        if (statusElErr) statusElErr.textContent = trip._revalidationMessage;
       }} finally {{
         trip._revalidating = false;
       }}
@@ -3288,6 +3315,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         if (!p0) return false;
         const cls = String(p0?.serviceClass?.name || '').toLowerCase();
         const opts = t?.options || {{}};
+        if ('isGratuityTrip' in opts && !opts.isGratuityTrip) return false;
         return cls.includes('convencional') && opts.isGratuityTrip !== false && opts.hasGratuityCheckout !== false;
       }});
 
@@ -3372,6 +3400,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
           has_online_gratuity: true,
           validation_status: validationStatus,
           validation_note: validationNote,
+          id_jovem_status: validationStatus === 'verified' ? 'confirmed' : 'unverified',
           trip_id: tripId,
           origin_slug: originSlug,
           origin_label: `${{origCity}}, ${{origUf}}`,
@@ -3842,6 +3871,7 @@ def build_html(data: List[Dict[str, Any]]) -> None:
 
     function getFilteredRows() {{
       return DATA.filter(r => {{
+        if (getIdJovemStatus(r) === 'sold_out') return false;
         const id = getTripKey(r);
         const dir = getTripDirection(r);
         const partner = getTripPartner(r);
@@ -3864,16 +3894,17 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     }}
 
     function toggleRowSelection(id) {{
+      let pickedToRevalidate = null;
       if (selected.has(id)) {{
         selected.delete(id);
       }} else {{
         selected.add(id);
         drawerDismissed = false;
-        const picked = DATA.find(r => getTripKey(r) === id);
-        if (picked) revalidateTripInBackground(picked);
+        pickedToRevalidate = DATA.find(r => getTripKey(r) === id) || null;
       }}
       saveSelected();
       render();
+      if (pickedToRevalidate) revalidateTripInBackground(pickedToRevalidate);
     }}
 
     document.getElementById('tbody').addEventListener('click', (e) => {{
@@ -4189,14 +4220,14 @@ def build_html(data: List[Dict[str, Any]]) -> None:
               </td>
               <td data-label="Transportadora">
                 <strong>${{escHtml(r.company)}}</strong>
-                <span style="color:var(--text-muted);font-size:12px">• ${{escHtml(shortTerm)}}</span>
+                <span style="color:var(--text-muted);font-size:12px">• ${{escHtml(shortTerm)}} • ${{getIdJovemStatus(r) === 'confirmed' ? 'Confirmada' : 'Não verificada'}}</span>
               </td>
               <td data-label="ID Jovem 100%">${{b100}}</td>
               <td data-label="ID Jovem 50%">${{b50}}</td>
               <td data-label="Ações Diretas" style="text-align:right">
                 <div class="action-group">
-                  <button type="button" class="buy-pill primary" data-book-trip="${{escHtml(id)}}" title="Revalidar vaga ao vivo e abrir reserva na ClickBus">Assentos &gt;</button>
-                  <a class="buy-pill" href="${{siteUrl}}" target="_blank" rel="noopener noreferrer" title="Ver a passagem na página de busca do site">Ver no Site &gt;</a>
+                  <button type="button" class="buy-pill primary" data-book-trip="${{escHtml(id)}}" title="Abrir a rota na ClickBus para escolher manualmente a viagem e o assento">Escolher na ClickBus &gt;</button>
+                  <a class="buy-pill" href="${{siteUrl}}" target="_blank" rel="noopener noreferrer" title="Abrir página da rota na ClickBus">Ver Rota &gt;</a>
                 </div>
               </td>
             </tr>
@@ -4221,8 +4252,8 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         document.getElementById('drawerSelCount').textContent = countLabel;
         document.getElementById('openSeatsBtn').textContent =
           selTrips.length === 1
-            ? `Selecionar Assentos (${{fmtDate(lastTrip.date)}} ${{lastTrip.departure_time}}) >`
-            : `Selecionar Assentos (${{fmtDate(lastTrip.date)}}) >`;
+            ? `Escolher na ClickBus (${{fmtDate(lastTrip.date)}} ${{lastTrip.departure_time}}) >`
+            : `Escolher na ClickBus (${{fmtDate(lastTrip.date)}}) >`;
 
         const dir = getTripDirection(lastTrip);
         const dirLabel = dir === 'volta' ? 'Volta' : 'Ida';
@@ -4236,6 +4267,10 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         const regPriceDetail = Number(lastTrip.regular_price) > 0
           ? `<div class="drawer-detail-row"><span class="drawer-detail-label">Tarifa Cheia</span><span>${{escHtml(fmtMoney(lastTrip.regular_price))}}</span></div>`
           : '';
+        const idjStatus = getIdJovemStatus(lastTrip);
+        const idjStatusLabel = idjStatus === 'confirmed'
+          ? 'Vagas ID Jovem confirmadas'
+          : (idjStatus === 'sold_out' ? 'Esgotada para ID Jovem' : 'Disponibilidade não verificada (cache)');
 
         detailsBox.innerHTML = `
           <div class="drawer-detail-card">
@@ -4259,7 +4294,11 @@ def build_html(data: List[Dict[str, Any]]) -> None:
               <span>${{b50Detail}}</span>
             </div>
             ${{regPriceDetail}}
-            <div id="drawerBookingStatus" style="font-size:11.5px;color:var(--text-muted);margin-top:4px"></div>
+            <div class="drawer-detail-row">
+              <span class="drawer-detail-label">Status ID Jovem</span>
+              <span>${{escHtml(idjStatusLabel)}}</span>
+            </div>
+            <div id="drawerBookingStatus" style="font-size:11.5px;color:var(--text-muted);margin-top:4px">${{escHtml(lastTrip._revalidationMessage || '')}}</div>
           </div>
         `;
       }} else {{

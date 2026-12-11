@@ -120,3 +120,33 @@ test('Round-trip helpers identify ida vs volta and partner endpoint', () => {
   assert.equal(ctx.getTripPartner(voltaTrip).uf, 'BA');
   assert.equal(ctx.getTripPartner(voltaTrip).label, 'Salvador, BA');
 });
+
+test('getIdJovemStatus distinguishes confirmed, unverified, and sold_out trips', () => {
+  const statusMatch = appScript.match(/function getIdJovemStatus\(trip\)\s*\{[\s\S]*?\n    \}/);
+  assert.ok(statusMatch, 'getIdJovemStatus must exist in index.html');
+
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(`${statusMatch[0]}\nthis.getIdJovemStatus = getIdJovemStatus;`, ctx);
+
+  assert.equal(
+    ctx.getIdJovemStatus({ id_jovem_100_seats: 1, id_jovem_50_seats: 0, validation_status: 'verified', id_jovem_status: 'confirmed' }),
+    'confirmed'
+  );
+  assert.equal(
+    ctx.getIdJovemStatus({ id_jovem_100_seats: 0, id_jovem_50_seats: 2, validation_status: 'unverified', id_jovem_status: 'unverified' }),
+    'unverified'
+  );
+  assert.equal(
+    ctx.getIdJovemStatus({ id_jovem_100_seats: 0, id_jovem_50_seats: 0, validation_status: 'verified' }),
+    'sold_out'
+  );
+  assert.equal(
+    ctx.getIdJovemStatus({ id_jovem_100_seats: 1, id_jovem_50_seats: 2, _soldOutConfirmed: true }),
+    'sold_out'
+  );
+  assert.equal(
+    ctx.getIdJovemStatus({ id_jovem_100_seats: 1, id_jovem_50_seats: 2, id_jovem_status: 'sold_out' }),
+    'sold_out'
+  );
+});

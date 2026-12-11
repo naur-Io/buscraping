@@ -141,7 +141,7 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
     options = trip.get("options") or {}
     service_class = (p0.get("serviceClass") or {}).get("name", "")
 
-    # Apenas carros Convencionais com isGratuityTrip possuem ID Jovem
+    # Apenas carros Convencionais com gratuidade ID Jovem ativa
     if "convencional" not in service_class.lower():
         return None
 
@@ -149,7 +149,10 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
     if not trip_id or len(trip_id) > 128 or not all(c in TRIP_ID_RE_CHARS for c in trip_id):
         return None
 
+    # Exige elegibilidade explícita para gratuidade na busca v6
     if options.get("isGratuityTrip") is False or options.get("hasGratuityCheckout") is False:
+        return None
+    if "isGratuityTrip" in options and not options.get("isGratuityTrip"):
         return None
 
     # Consulta v5 para confirmar o objeto `discounts` e a disponibilidade real
@@ -236,6 +239,7 @@ def check_trip_id_jovem(trip: Dict[str, Any], origin: str, destination: str, dat
         "id_jovem_50_price_estimated": p50_estimated,
         "id_jovem_50_discount_pct": 50,
         "availability_status": "available",
+        "id_jovem_status": "confirmed" if validation_status == "verified" else "unverified",
         "has_online_gratuity": bool(y100 or y50),
         "validation_status": validation_status,
         "validation_note": validation_note,

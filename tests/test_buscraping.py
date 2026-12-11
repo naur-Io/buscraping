@@ -449,7 +449,48 @@ class TestHybridServerSecurityAndResilience(unittest.TestCase):
         self.assertIn("revalidateTripInBackground", html)
         self.assertIn('id="drawerBookingStatus"', html)
         self.assertIn('id="bookingFeedbackBanner"', html)
-        self.assertIn("window.open(seatMapUrl", html)
+        self.assertIn("window.open(routeSearchUrl", html)
+        self.assertIn("getIdJovemStatus", html)
+
+    def test_scanner_rejects_trip_without_id_jovem_even_with_regular_seats(self):
+        fake_trip = {
+            "price": 90.99,
+            "options": {"isGratuityTrip": False, "hasGratuityCheckout": True, "isDiscountAvailable": False},
+            "parts": [{
+                "tripId": "a338001f-1ab1-372e-bbe7-537bb0654d03",
+                "serviceClass": {"name": "Convencional"},
+                "travelCompany": {"name": "Real Alagoas"},
+                "departure": {"time": "23:50:00", "name": "Recife - Rodoviária"},
+                "arrival": {"time": "04:40:00", "name": "Maceio - Rodoviária"},
+            }],
+        }
+        with mock.patch("scanner.bff_get_json") as mock_get:
+            res = scanner.check_trip_id_jovem(fake_trip, "recife-pe-todos", "maceio-al", "2026-12-13")
+        self.assertIsNone(res)
+        mock_get.assert_not_called()
+
+    def test_scanner_rejects_trip_with_zero_id_jovem_seats_in_v5(self):
+        fake_trip = {
+            "price": 90.99,
+            "options": {"isGratuityTrip": True, "hasGratuityCheckout": True},
+            "parts": [{
+                "tripId": "TRIP-ZERO-IDJ",
+                "serviceClass": {"name": "Convencional"},
+                "travelCompany": {"name": "Real Alagoas"},
+                "departure": {"time": "23:50", "name": "Recife"},
+                "arrival": {"time": "04:40", "name": "Maceió"},
+            }],
+        }
+        fake_detail = {
+            "isSoldOut": False,
+            "discounts": {
+                "youngIdFullPrice": {"availableSeats": 0, "price": 0.0, "isAvailable": False},
+                "youngIdPartialPrice": {"availableSeats": 0, "price": 45.49, "isAvailable": False},
+            },
+        }
+        with mock.patch("scanner.bff_get_json", return_value=fake_detail):
+            res = scanner.check_trip_id_jovem(fake_trip, "recife-pe-todos", "maceio-al", "2026-12-13")
+        self.assertIsNone(res)
 
     def test_seat_map_url_preserves_trip_id_route_and_id_jovem_params(self):
         for orig, dest, tid in [
