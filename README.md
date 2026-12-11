@@ -1,9 +1,7 @@
 # 🚌 buscraping — Radar de Passagens ID Jovem (100% e 50%)
 
 <p align="left">
-  <a href="https://github.com/naur-Io/buscraping/actions">
-    <img src="https://img.shields.io/github/actions/workflow/status/naur-Io/buscraping/update.yml?label=Atualiza%C3%A7%C3%A3o%20Autom%C3%A1tica&logo=githubactions&logoColor=white" alt="GitHub Actions Status" />
-  </a>
+
   <a href="https://naur-io.github.io/buscraping/">
     <img src="https://img.shields.io/badge/Painel_ao_Vivo-GitHub_Pages-2ea44f?logo=githubpages&logoColor=white" alt="GitHub Pages" />
   </a>
