@@ -1,5 +1,19 @@
 # 🚌 buscraping — Radar de Passagens ID Jovem (100% e 50%)
 
+<p align="left">
+  <a href="https://github.com/naur-Io/buscraping/actions">
+    <img src="https://img.shields.io/github/actions/workflow/status/naur-Io/buscraping/update.yml?label=Atualiza%C3%A7%C3%A3o%20Autom%C3%A1tica&logo=githubactions&logoColor=white" alt="GitHub Actions Status" />
+  </a>
+  <a href="https://naur-io.github.io/buscraping/">
+    <img src="https://img.shields.io/badge/Painel_ao_Vivo-GitHub_Pages-2ea44f?logo=githubpages&logoColor=white" alt="GitHub Pages" />
+  </a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Cobertura-27_UFs_Brasil-009c3b" alt="27 UFs" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" />
+  </a>
+</p>
+
 Scanner automatizado das APIs BFF (`v6` e `v5`) da ClickBus para localizar assentos reais do programa **ID Jovem** (gratuidade de 100% e desconto de 50%) em viagens interestaduais no Brasil — **sem depender de navegadores headless** (Playwright/Selenium), usando assinatura criptográfica `SHA-256` (`st-cb-px`) diretamente nas requisições HTTP.
 
 O sistema varre itinerários partindo de origens configuráveis para destinos nas **27 Unidades Federativas (UFs)**, filtra falsos positivos da interface web, preserva dados em cache quando há falhas temporárias na origem e publica um **painel interativo atualizado automaticamente via GitHub Actions + GitHub Pages**.
