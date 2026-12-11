@@ -446,6 +446,8 @@ class TestHybridServerSecurityAndResilience(unittest.TestCase):
         with open(os.path.join(server.BASE_DIR, "index.html"), encoding="utf-8") as f:
             html = f.read()
         self.assertIn("proceedToBooking", html)
+        self.assertIn("revalidateTripInBackground", html)
+        self.assertIn('id="drawerBookingStatus"', html)
         self.assertIn('id="bookingFeedbackBanner"', html)
 
 
