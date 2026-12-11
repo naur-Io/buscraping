@@ -168,11 +168,18 @@ def load_all_results() -> List[Dict[str, Any]]:
                 all_items.append(item)
         except Exception as e:
             print(f"[WARN] Falha ao ler {path}: {e}")
+    now_dt = dt.datetime.now()
+    today_str = now_dt.strftime("%Y-%m-%d")
+    now_hhmm = now_dt.strftime("%H:%M")
     dedup: Dict[tuple, Dict[str, Any]] = {}
     for r in all_items:
         if r.get("id_jovem_status") == "sold_out":
             continue
         if int(r.get("id_jovem_100_seats") or 0) <= 0 and int(r.get("id_jovem_50_seats") or 0) <= 0:
+            continue
+        r_date = str(r.get("date") or "")
+        r_time = str(r.get("departure_time") or "")[:5]
+        if r_date < today_str or (r_date == today_str and r_time and r_time <= now_hhmm):
             continue
         key = (r["origin_slug"], r["destination_slug"], r["date"], r["trip_id"])
         dedup[key] = r
@@ -2046,8 +2053,8 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     <div class="drawer-ticket-details" id="drawerTicketDetails"></div>
     <span id="selCount" style="font-weight:700;font-size:13px">0 selecionadas</span>
     <div class="wa-floating-actions">
-      <button type="button" class="accent-btn" id="openSeatsBtn">Escolher na ClickBus &gt;</button>
-      <button type="button" class="naur-btn" id="openSiteBtn">Ver Rota &gt;</button>
+      <button type="button" class="accent-btn" id="openSeatsBtn">Selecionar Assentos &gt;</button>
+      <button type="button" class="naur-btn" id="openSiteBtn">Ver no Site &gt;</button>
       <button type="button" class="wa-send-btn" id="waBtn">Enviar WhatsApp &gt;</button>
       <button type="button" class="naur-btn" id="copyBtn">Copiar</button>
       <button type="button" class="naur-btn" id="viewSelBtn">Filtrar seleção</button>
@@ -3211,26 +3218,31 @@ def build_html(data: List[Dict[str, Any]]) -> None:
       return 'unverified';
     }}
 
+    function isTripDeparted(trip, nowRef = new Date()) {{
+      if (!trip || !trip.date) return true;
+      const y = nowRef.getFullYear();
+      const m = String(nowRef.getMonth() + 1).padStart(2, '0');
+      const d = String(nowRef.getDate()).padStart(2, '0');
+      const todayIso = `${{y}}-${{m}}-${{d}}`;
+      if (trip.date < todayIso) return true;
+      if (trip.date === todayIso && trip.departure_time) {{
+        const hh = String(nowRef.getHours()).padStart(2, '0');
+        const mm = String(nowRef.getMinutes()).padStart(2, '0');
+        if (String(trip.departure_time).slice(0, 5) <= `${{hh}}:${{mm}}`) return true;
+      }}
+      return false;
+    }}
+
     function proceedToBooking(trip) {{
       if (!trip) return;
       const origSlug = trip.origin_slug || currentOrigin.slug;
       const destSlug = trip.destination_slug;
-      const routeSearchUrl = safeHttpUrl(
-        trip.search_url ||
-        `${{WEB_BASE_URL}}/onibus/${{encodeURIComponent(origSlug)}}/${{encodeURIComponent(destSlug)}}?departureDate=${{encodeURIComponent(trip.date)}}&gratuity=true`
+      const seatMapUrl = safeHttpUrl(
+        trip.seat_map_url || buildClientSeatMapUrl(trip.trip_id, origSlug, destSlug)
       );
-      if (getIdJovemStatus(trip) === 'sold_out') {{
-        const msg = `A viagem ${{trip.company}} (${{fmtDate(trip.date)}} às ${{trip.departure_time}}) não possui mais vagas ID Jovem disponíveis na ClickBus.`;
-        showBookingFeedback(msg, routeSearchUrl, true);
-        const statusEl = document.getElementById('drawerBookingStatus');
-        if (statusEl) statusEl.textContent = msg;
-        render();
-        return;
-      }}
-      // Direciona para a página da rota na ClickBus (sem auto-selecionar passagem, horário ou assento)
-      const opened = window.open(routeSearchUrl, '_blank', 'noopener,noreferrer');
+      const opened = window.open(seatMapUrl, '_blank', 'noopener,noreferrer');
       if (!opened) {{
-        window.location.assign(routeSearchUrl);
+        window.location.assign(seatMapUrl);
       }}
     }}
 
@@ -3870,8 +3882,10 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     }});
 
     function getFilteredRows() {{
+      const nowRef = new Date();
       return DATA.filter(r => {{
         if (getIdJovemStatus(r) === 'sold_out') return false;
+        if (isTripDeparted(r, nowRef)) return false;
         const id = getTripKey(r);
         const dir = getTripDirection(r);
         const partner = getTripPartner(r);
@@ -3894,17 +3908,14 @@ def build_html(data: List[Dict[str, Any]]) -> None:
     }}
 
     function toggleRowSelection(id) {{
-      let pickedToRevalidate = null;
       if (selected.has(id)) {{
         selected.delete(id);
       }} else {{
         selected.add(id);
         drawerDismissed = false;
-        pickedToRevalidate = DATA.find(r => getTripKey(r) === id) || null;
       }}
       saveSelected();
       render();
-      if (pickedToRevalidate) revalidateTripInBackground(pickedToRevalidate);
     }}
 
     document.getElementById('tbody').addEventListener('click', (e) => {{
@@ -4220,14 +4231,14 @@ def build_html(data: List[Dict[str, Any]]) -> None:
               </td>
               <td data-label="Transportadora">
                 <strong>${{escHtml(r.company)}}</strong>
-                <span style="color:var(--text-muted);font-size:12px">• ${{escHtml(shortTerm)}} • ${{getIdJovemStatus(r) === 'confirmed' ? 'Confirmada' : 'Não verificada'}}</span>
+                <span style="color:var(--text-muted);font-size:12px">• ${{escHtml(shortTerm)}}</span>
               </td>
               <td data-label="ID Jovem 100%">${{b100}}</td>
               <td data-label="ID Jovem 50%">${{b50}}</td>
               <td data-label="Ações Diretas" style="text-align:right">
                 <div class="action-group">
-                  <button type="button" class="buy-pill primary" data-book-trip="${{escHtml(id)}}" title="Abrir a rota na ClickBus para escolher manualmente a viagem e o assento">Escolher na ClickBus &gt;</button>
-                  <a class="buy-pill" href="${{siteUrl}}" target="_blank" rel="noopener noreferrer" title="Abrir página da rota na ClickBus">Ver Rota &gt;</a>
+                  <a class="buy-pill primary" href="${{seatUrl}}" target="_blank" rel="noopener noreferrer" title="Abrir direto o mapa de assentos desta viagem com ID Jovem">Assentos &gt;</a>
+                  <a class="buy-pill" href="${{siteUrl}}" target="_blank" rel="noopener noreferrer" title="Ver a passagem na página de busca do site">Ver no Site &gt;</a>
                 </div>
               </td>
             </tr>
@@ -4252,8 +4263,8 @@ def build_html(data: List[Dict[str, Any]]) -> None:
         document.getElementById('drawerSelCount').textContent = countLabel;
         document.getElementById('openSeatsBtn').textContent =
           selTrips.length === 1
-            ? `Escolher na ClickBus (${{fmtDate(lastTrip.date)}} ${{lastTrip.departure_time}}) >`
-            : `Escolher na ClickBus (${{fmtDate(lastTrip.date)}}) >`;
+            ? `Selecionar Assentos (${{fmtDate(lastTrip.date)}} ${{lastTrip.departure_time}}) >`
+            : `Selecionar Assentos (${{fmtDate(lastTrip.date)}}) >`;
 
         const dir = getTripDirection(lastTrip);
         const dirLabel = dir === 'volta' ? 'Volta' : 'Ida';

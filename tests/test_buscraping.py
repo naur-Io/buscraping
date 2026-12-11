@@ -446,11 +446,11 @@ class TestHybridServerSecurityAndResilience(unittest.TestCase):
         with open(os.path.join(server.BASE_DIR, "index.html"), encoding="utf-8") as f:
             html = f.read()
         self.assertIn("proceedToBooking", html)
-        self.assertIn("revalidateTripInBackground", html)
-        self.assertIn('id="drawerBookingStatus"', html)
-        self.assertIn('id="bookingFeedbackBanner"', html)
-        self.assertIn("window.open(routeSearchUrl", html)
+        self.assertIn("isTripDeparted", html)
+        self.assertIn("window.open(seatMapUrl", html)
         self.assertIn("getIdJovemStatus", html)
+        self.assertIn("Assentos &gt;", html)
+        self.assertIn("Ver no Site &gt;", html)
 
     def test_scanner_rejects_trip_without_id_jovem_even_with_regular_seats(self):
         fake_trip = {

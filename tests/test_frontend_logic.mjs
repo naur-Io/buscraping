@@ -150,3 +150,19 @@ test('getIdJovemStatus distinguishes confirmed, unverified, and sold_out trips',
     'sold_out'
   );
 });
+
+test('isTripDeparted excludes past dates and departed times on today', () => {
+  const fnMatch = appScript.match(/function isTripDeparted\(trip, nowRef = new Date\(\)\)\s*\{[\s\S]*?\n    \}/);
+  assert.ok(fnMatch, 'isTripDeparted must exist in index.html');
+
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(`${fnMatch[0]}\nthis.isTripDeparted = isTripDeparted;`, ctx);
+
+  const nowRef = new Date(2026, 11, 11, 14, 0, 0); // 2026-12-11 14:00
+  assert.equal(ctx.isTripDeparted({ date: '2026-12-10', departure_time: '23:50' }, nowRef), true);
+  assert.equal(ctx.isTripDeparted({ date: '2026-12-11', departure_time: '10:00' }, nowRef), true);
+  assert.equal(ctx.isTripDeparted({ date: '2026-12-11', departure_time: '14:00' }, nowRef), true);
+  assert.equal(ctx.isTripDeparted({ date: '2026-12-11', departure_time: '23:50' }, nowRef), false);
+  assert.equal(ctx.isTripDeparted({ date: '2026-12-12', departure_time: '00:20' }, nowRef), false);
+});
