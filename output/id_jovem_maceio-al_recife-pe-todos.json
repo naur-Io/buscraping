@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2026-12-19",
+    "weekday": "Sáb",
+    "company": "Real Alagoas",
+    "departure_time": "16:00",
+    "arrival_time": "20:15",
+    "duration": "4h 15m",
+    "service_class": "Convencional",
+    "departure_terminal": "Maceio - Rodoviária",
+    "arrival_terminal": "Aeroporto Internacional do Recife/Guararapes",
+    "regular_price": 128.28,
+    "id_jovem_100_seats": 0,
+    "id_jovem_100_price": 0.0,
+    "id_jovem_100_discount_pct": 100,
+    "id_jovem_50_seats": 2,
+    "id_jovem_50_price": 64.14,
+    "id_jovem_50_price_estimated": true,
+    "id_jovem_50_discount_pct": 50,
+    "availability_status": "available",
+    "id_jovem_status": "confirmed",
+    "has_online_gratuity": true,
+    "validation_status": "verified",
+    "validation_note": "Verificado na API ClickBus",
+    "verified_at": "2026-12-12T23:39:12+00:00",
+    "trip_id": "9abe258a-711e-36a1-8215-111df8d6dad8",
+    "search_url": "https://www.clickbus.com.br/onibus/maceio-al/recife-pe-todos?departureDate=2026-12-19&gratuity=true",
+    "destination_slug": "recife-pe-todos",
+    "destination_label": "Recife, PE",
+    "origin_slug": "maceio-al"
+  }
+]

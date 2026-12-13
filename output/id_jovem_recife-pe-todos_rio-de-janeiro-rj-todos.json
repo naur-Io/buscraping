@@ -18,7 +18,8 @@
     "trip_id": "2d88abd0-3468-326e-aad8-f212c6781c8f",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/rio-de-janeiro-rj-todos?departureDate=2026-12-14&gratuity=true",
     "destination_slug": "rio-de-janeiro-rj-todos",
-    "destination_label": "Rio de Janeiro, RJ"
+    "destination_label": "Rio de Janeiro, RJ",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-21",
@@ -39,7 +40,8 @@
     "trip_id": "9b7f0225-94b0-33e1-96f2-3d74526596db",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/rio-de-janeiro-rj-todos?departureDate=2026-12-21&gratuity=true",
     "destination_slug": "rio-de-janeiro-rj-todos",
-    "destination_label": "Rio de Janeiro, RJ"
+    "destination_label": "Rio de Janeiro, RJ",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-28",
@@ -60,7 +62,8 @@
     "trip_id": "842af603-a9fa-3746-a9c3-eddf4e2c6be8",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/rio-de-janeiro-rj-todos?departureDate=2026-12-28&gratuity=true",
     "destination_slug": "rio-de-janeiro-rj-todos",
-    "destination_label": "Rio de Janeiro, RJ"
+    "destination_label": "Rio de Janeiro, RJ",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-28",
@@ -81,7 +84,8 @@
     "trip_id": "92b53372-e66b-3fab-9ab5-4e99bcc79ad7",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/rio-de-janeiro-rj-todos?departureDate=2026-12-28&gratuity=true",
     "destination_slug": "rio-de-janeiro-rj-todos",
-    "destination_label": "Rio de Janeiro, RJ"
+    "destination_label": "Rio de Janeiro, RJ",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-28",
@@ -102,6 +106,7 @@
     "trip_id": "a0e91b52-ef98-3e53-a795-44fca4a7c5b6",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/rio-de-janeiro-rj-todos?departureDate=2026-12-28&gratuity=true",
     "destination_slug": "rio-de-janeiro-rj-todos",
-    "destination_label": "Rio de Janeiro, RJ"
+    "destination_label": "Rio de Janeiro, RJ",
+    "origin_slug": "recife-pe-todos"
   }
 ]

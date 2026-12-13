@@ -1,26 +1,5 @@
 [
   {
-    "date": "2026-12-11",
-    "weekday": "Sex",
-    "company": "Catedral",
-    "departure_time": "10:00",
-    "arrival_time": "06:40",
-    "duration": "20h 40m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "Feira De Santana - Rodoviária",
-    "regular_price": 333.38,
-    "id_jovem_100_seats": 1,
-    "id_jovem_100_price": 3.65,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 201.3,
-    "has_online_gratuity": true,
-    "trip_id": "363ea8c2-0ba7-374c-aa5e-5f9c81e68762",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/feira-de-santana-ba?departureDate=2026-12-11&gratuity=true",
-    "destination_slug": "feira-de-santana-ba",
-    "destination_label": "Feira de Santana, BA"
-  },
-  {
     "date": "2026-12-18",
     "weekday": "Sex",
     "company": "Catedral",
@@ -39,7 +18,8 @@
     "trip_id": "1258b833-f81b-371b-ab39-650b08e106b9",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/feira-de-santana-ba?departureDate=2026-12-18&gratuity=true",
     "destination_slug": "feira-de-santana-ba",
-    "destination_label": "Feira de Santana, BA"
+    "destination_label": "Feira de Santana, BA",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-23",
@@ -60,7 +40,8 @@
     "trip_id": "93e24d59-6ea1-3dce-b108-7719801f530d",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/feira-de-santana-ba?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "feira-de-santana-ba",
-    "destination_label": "Feira de Santana, BA"
+    "destination_label": "Feira de Santana, BA",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-30",
@@ -81,6 +62,7 @@
     "trip_id": "19d6bebf-8f91-3eea-884a-fd45e24d52d9",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/feira-de-santana-ba?departureDate=2026-12-30&gratuity=true",
     "destination_slug": "feira-de-santana-ba",
-    "destination_label": "Feira de Santana, BA"
+    "destination_label": "Feira de Santana, BA",
+    "origin_slug": "recife-pe-todos"
   }
 ]

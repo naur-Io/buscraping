@@ -18,7 +18,8 @@
     "trip_id": "114f2c74-6751-3ea8-8682-a9abaec6f1d6",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/sao-paulo-sp-todos?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "sao-paulo-sp-todos",
-    "destination_label": "São Paulo, SP"
+    "destination_label": "São Paulo, SP",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-24",
@@ -39,7 +40,8 @@
     "trip_id": "99382106-5bbe-3816-9680-2d50006ca823",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/sao-paulo-sp-todos?departureDate=2026-12-24&gratuity=true",
     "destination_slug": "sao-paulo-sp-todos",
-    "destination_label": "São Paulo, SP"
+    "destination_label": "São Paulo, SP",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-30",
@@ -60,7 +62,8 @@
     "trip_id": "cf19081c-b90f-3980-a314-0f1a3a2fbcae",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/sao-paulo-sp-todos?departureDate=2026-12-30&gratuity=true",
     "destination_slug": "sao-paulo-sp-todos",
-    "destination_label": "São Paulo, SP"
+    "destination_label": "São Paulo, SP",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-31",
@@ -81,6 +84,7 @@
     "trip_id": "a792f469-0b2a-3424-be58-d7299c24b3b0",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/sao-paulo-sp-todos?departureDate=2026-12-31&gratuity=true",
     "destination_slug": "sao-paulo-sp-todos",
-    "destination_label": "São Paulo, SP"
+    "destination_label": "São Paulo, SP",
+    "origin_slug": "recife-pe-todos"
   }
 ]

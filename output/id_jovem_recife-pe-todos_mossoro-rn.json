@@ -18,7 +18,8 @@
     "trip_id": "d576b1b4-6490-3486-b0d5-f7cb2e402df8",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/mossoro-rn?departureDate=2026-12-15&gratuity=true",
     "destination_slug": "mossoro-rn",
-    "destination_label": "Mossoró, RN"
+    "destination_label": "Mossoró, RN",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-22",
@@ -39,7 +40,8 @@
     "trip_id": "45cf072e-9169-3b3c-99d7-21f4c3f956c0",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/mossoro-rn?departureDate=2026-12-22&gratuity=true",
     "destination_slug": "mossoro-rn",
-    "destination_label": "Mossoró, RN"
+    "destination_label": "Mossoró, RN",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-29",
@@ -60,6 +62,7 @@
     "trip_id": "b0e1c78c-913b-31b5-ba32-a48f5f9eff34",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/mossoro-rn?departureDate=2026-12-29&gratuity=true",
     "destination_slug": "mossoro-rn",
-    "destination_label": "Mossoró, RN"
+    "destination_label": "Mossoró, RN",
+    "origin_slug": "recife-pe-todos"
   }
 ]

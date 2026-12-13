@@ -18,7 +18,8 @@
     "trip_id": "4dba1618-c04d-3a1f-b565-f9bd3c701bde",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-15&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-15",
@@ -39,7 +40,8 @@
     "trip_id": "56b60943-759f-3ad4-b982-59de809915ed",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-15&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-16",
@@ -60,7 +62,8 @@
     "trip_id": "f7fbb0fa-ebbd-3192-b74f-7c46b0fee2b0",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-16&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-16",
@@ -81,7 +84,8 @@
     "trip_id": "60bd56b1-496e-3964-ba3b-29ba691b3d02",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-16&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-16",
@@ -102,7 +106,8 @@
     "trip_id": "05491914-0026-34c6-917b-12e56662b0b8",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-16&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-17",
@@ -123,7 +128,8 @@
     "trip_id": "294f2c79-3411-3082-847b-7456bf75b890",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-17&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-22",
@@ -144,7 +150,8 @@
     "trip_id": "f8932cf9-0791-3bdb-9e66-351e30f6e787",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-22&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-22",
@@ -165,7 +172,8 @@
     "trip_id": "3663a015-9742-31dd-97d0-ec4e1cef7772",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-22&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-22",
@@ -186,7 +194,8 @@
     "trip_id": "adc8f8b8-75a7-399a-ae48-67ca54ef595c",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-22&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-23",
@@ -207,7 +216,8 @@
     "trip_id": "d98fd347-5c71-3aa6-bc0e-fe4a203dd114",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-23",
@@ -228,7 +238,8 @@
     "trip_id": "ad54302a-b0f1-34e0-bcd2-f542ec3706d6",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-23",
@@ -249,7 +260,8 @@
     "trip_id": "9e9e2496-b592-3305-aa39-234e98298c4e",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-29",
@@ -270,7 +282,8 @@
     "trip_id": "b3bfcfeb-d611-3754-b1f2-527015d0af89",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-29&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-30",
@@ -291,7 +304,8 @@
     "trip_id": "bd192d75-31e7-3337-b35f-432c56654e92",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2026-12-30&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-05",
@@ -312,7 +326,8 @@
     "trip_id": "acd40f0d-3042-3408-a9e0-c29974560829",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-05&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-05",
@@ -333,7 +348,8 @@
     "trip_id": "59de50c9-a675-3034-bb5c-01b6c9376dd7",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-05&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-05",
@@ -354,7 +370,8 @@
     "trip_id": "1f5a07de-e561-3bc5-80c1-3dc479ab4e5d",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-05&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-06",
@@ -375,7 +392,8 @@
     "trip_id": "ba8d12eb-b642-330e-b311-69867fd2be35",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-06&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-06",
@@ -396,7 +414,8 @@
     "trip_id": "b2684f61-2adf-39ce-b9e0-99839ff06e08",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-06&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-06",
@@ -417,7 +436,8 @@
     "trip_id": "7bd7bc27-430c-3fda-a7ec-20645c1f72ab",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-06&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-07",
@@ -438,7 +458,8 @@
     "trip_id": "2e821c6c-0ae8-327d-b849-dac8dcf01f46",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-07&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-08",
@@ -459,7 +480,8 @@
     "trip_id": "fcf6d8a1-a6e3-313e-acf7-d63e13b0eeec",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-08&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-12",
@@ -480,7 +502,8 @@
     "trip_id": "875f2ed6-5ea5-3cd6-956b-fa06ee6fd755",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-12&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-12",
@@ -501,7 +524,8 @@
     "trip_id": "e6d5a357-0ce7-3d91-96de-06c1b5daab3f",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-12&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-12",
@@ -522,7 +546,8 @@
     "trip_id": "f6c743a2-db1c-3081-b9a5-5b049857ab05",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-12&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-13",
@@ -543,7 +568,8 @@
     "trip_id": "c7a32e8a-f0bd-3475-86c5-668d5366d2a0",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-13&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-13",
@@ -564,7 +590,8 @@
     "trip_id": "fce9a9e3-bf08-366e-b8d7-ce74c090ca9a",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-13&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-13",
@@ -585,7 +612,8 @@
     "trip_id": "0a32eb81-e2c8-3ceb-8f70-ecb2621f22c0",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-13&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2027-01-14",
@@ -606,6 +634,7 @@
     "trip_id": "487e4f5c-441b-3dc1-a1e4-23d2ebf5911c",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/aracaju-se?departureDate=2027-01-14&gratuity=true",
     "destination_slug": "aracaju-se",
-    "destination_label": "Aracaju, SE"
+    "destination_label": "Aracaju, SE",
+    "origin_slug": "recife-pe-todos"
   }
 ]

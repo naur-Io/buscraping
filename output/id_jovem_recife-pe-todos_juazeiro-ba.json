@@ -18,7 +18,8 @@
     "trip_id": "f7fbb0fa-ebbd-3192-b74f-7c46b0fee2b0",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/juazeiro-ba?departureDate=2026-12-16&gratuity=true",
     "destination_slug": "juazeiro-ba",
-    "destination_label": "Juazeiro, BA"
+    "destination_label": "Juazeiro, BA",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-16",
@@ -39,7 +40,8 @@
     "trip_id": "60bd56b1-496e-3964-ba3b-29ba691b3d02",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/juazeiro-ba?departureDate=2026-12-16&gratuity=true",
     "destination_slug": "juazeiro-ba",
-    "destination_label": "Juazeiro, BA"
+    "destination_label": "Juazeiro, BA",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-16",
@@ -60,7 +62,8 @@
     "trip_id": "05491914-0026-34c6-917b-12e56662b0b8",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/juazeiro-ba?departureDate=2026-12-16&gratuity=true",
     "destination_slug": "juazeiro-ba",
-    "destination_label": "Juazeiro, BA"
+    "destination_label": "Juazeiro, BA",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-23",
@@ -81,7 +84,8 @@
     "trip_id": "d98fd347-5c71-3aa6-bc0e-fe4a203dd114",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/juazeiro-ba?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "juazeiro-ba",
-    "destination_label": "Juazeiro, BA"
+    "destination_label": "Juazeiro, BA",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-23",
@@ -102,7 +106,8 @@
     "trip_id": "ad54302a-b0f1-34e0-bcd2-f542ec3706d6",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/juazeiro-ba?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "juazeiro-ba",
-    "destination_label": "Juazeiro, BA"
+    "destination_label": "Juazeiro, BA",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-23",
@@ -123,7 +128,8 @@
     "trip_id": "9e9e2496-b592-3305-aa39-234e98298c4e",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/juazeiro-ba?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "juazeiro-ba",
-    "destination_label": "Juazeiro, BA"
+    "destination_label": "Juazeiro, BA",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-30",
@@ -144,7 +150,8 @@
     "trip_id": "bd192d75-31e7-3337-b35f-432c56654e92",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/juazeiro-ba?departureDate=2026-12-30&gratuity=true",
     "destination_slug": "juazeiro-ba",
-    "destination_label": "Juazeiro, BA"
+    "destination_label": "Juazeiro, BA",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-30",
@@ -165,7 +172,8 @@
     "trip_id": "f823a2a7-a8bb-35bd-8cf2-584dd9ee5bc3",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/juazeiro-ba?departureDate=2026-12-30&gratuity=true",
     "destination_slug": "juazeiro-ba",
-    "destination_label": "Juazeiro, BA"
+    "destination_label": "Juazeiro, BA",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-30",
@@ -186,6 +194,7 @@
     "trip_id": "f9423287-6219-34f2-b6ba-dd5ca359c8e1",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/juazeiro-ba?departureDate=2026-12-30&gratuity=true",
     "destination_slug": "juazeiro-ba",
-    "destination_label": "Juazeiro, BA"
+    "destination_label": "Juazeiro, BA",
+    "origin_slug": "recife-pe-todos"
   }
 ]

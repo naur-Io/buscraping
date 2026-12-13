@@ -18,7 +18,8 @@
     "trip_id": "9e32bfba-0ef2-350e-82a8-c6b1198c0f6a",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-14&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-14",
@@ -39,7 +40,8 @@
     "trip_id": "0d155425-e4ba-3e9d-a9d4-38eb5621363a",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-14&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-16",
@@ -60,7 +62,8 @@
     "trip_id": "ec989242-d3d5-3d00-8cda-2d206caa4ba0",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-16&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-16",
@@ -81,7 +84,8 @@
     "trip_id": "105c372d-3eae-387e-b4ef-246cb15b1384",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-16&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-21",
@@ -102,7 +106,8 @@
     "trip_id": "5703d6a1-86b5-3f7a-857c-f6173c93b2fc",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-21&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-21",
@@ -123,7 +128,8 @@
     "trip_id": "808fc54e-2e9a-364b-8e14-0015de612768",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-21&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-23",
@@ -144,7 +150,8 @@
     "trip_id": "44d3aee8-6c71-315f-aabe-c514292bd24a",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-23",
@@ -165,7 +172,8 @@
     "trip_id": "89372bfd-8415-3000-a819-377efaf88795",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-23",
@@ -186,7 +194,8 @@
     "trip_id": "d9a9973b-d3b4-37e9-bca6-95957641c05f",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-23&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-28",
@@ -207,7 +216,8 @@
     "trip_id": "07cc1d9d-9227-3da4-9fb2-e9d679c70bbd",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-28&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-28",
@@ -228,7 +238,8 @@
     "trip_id": "6a125e46-5abb-35b6-9bc2-e3e6e8b6279c",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-28&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-30",
@@ -249,7 +260,8 @@
     "trip_id": "a2133257-a833-36ca-af53-c1bf7f8c3ad0",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-30&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-30",
@@ -270,7 +282,8 @@
     "trip_id": "7e52043e-978d-3dab-bb45-f679b0ad6223",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-30&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   },
   {
     "date": "2026-12-30",
@@ -291,6 +304,7 @@
     "trip_id": "903e6bd1-60c5-3233-88b7-4644a4d5bc42",
     "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/belo-horizonte-mg?departureDate=2026-12-30&gratuity=true",
     "destination_slug": "belo-horizonte-mg",
-    "destination_label": "Belo Horizonte, MG"
+    "destination_label": "Belo Horizonte, MG",
+    "origin_slug": "recife-pe-todos"
   }
 ]
