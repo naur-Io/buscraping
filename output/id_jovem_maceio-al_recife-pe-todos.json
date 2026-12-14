@@ -22,7 +22,7 @@
     "has_online_gratuity": true,
     "validation_status": "verified",
     "validation_note": "Verificado na API ClickBus",
-    "verified_at": "2026-12-12T23:39:12+00:00",
+    "verified_at": "2026-12-13T23:27:31+00:00",
     "trip_id": "9abe258a-711e-36a1-8215-111df8d6dad8",
     "search_url": "https://www.clickbus.com.br/onibus/maceio-al/recife-pe-todos?departureDate=2026-12-19&gratuity=true",
     "destination_slug": "recife-pe-todos",
