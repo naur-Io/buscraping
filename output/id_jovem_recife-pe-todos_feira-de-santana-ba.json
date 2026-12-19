@@ -1,27 +1,5 @@
 [
   {
-    "date": "2026-12-18",
-    "weekday": "Sex",
-    "company": "Catedral",
-    "departure_time": "10:00",
-    "arrival_time": "06:40",
-    "duration": "20h 40m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Rodoviária",
-    "arrival_terminal": "Feira De Santana - Rodoviária",
-    "regular_price": 578.69,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 3.65,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 201.3,
-    "has_online_gratuity": true,
-    "trip_id": "1258b833-f81b-371b-ab39-650b08e106b9",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/feira-de-santana-ba?departureDate=2026-12-18&gratuity=true",
-    "destination_slug": "feira-de-santana-ba",
-    "destination_label": "Feira de Santana, BA",
-    "origin_slug": "recife-pe-todos"
-  },
-  {
     "date": "2026-12-23",
     "weekday": "Qua",
     "company": "Catedral",
