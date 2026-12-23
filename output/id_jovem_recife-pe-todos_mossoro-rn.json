@@ -1,27 +1,5 @@
 [
   {
-    "date": "2026-12-22",
-    "weekday": "Ter",
-    "company": "Catedral",
-    "departure_time": "19:55",
-    "arrival_time": "05:50",
-    "duration": "9h 55m",
-    "service_class": "Convencional",
-    "departure_terminal": "Recife - Detran",
-    "arrival_terminal": "Mossoro - Rodoviária",
-    "regular_price": 129.99,
-    "id_jovem_100_seats": 0,
-    "id_jovem_100_price": 0.0,
-    "id_jovem_50_seats": 2,
-    "id_jovem_50_price": 65.0,
-    "has_online_gratuity": true,
-    "trip_id": "45cf072e-9169-3b3c-99d7-21f4c3f956c0",
-    "search_url": "https://www.clickbus.com.br/onibus/recife-pe-todos/mossoro-rn?departureDate=2026-12-22&gratuity=true",
-    "destination_slug": "mossoro-rn",
-    "destination_label": "Mossoró, RN",
-    "origin_slug": "recife-pe-todos"
-  },
-  {
     "date": "2026-12-29",
     "weekday": "Ter",
     "company": "Catedral",
